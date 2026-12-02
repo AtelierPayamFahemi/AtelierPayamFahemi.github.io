@@ -498,7 +498,7 @@ function loadEmbeds(root) {
     const src = box.dataset.embed;
     if (!src || location.protocol === "file:") return;
     fetch(src, { method: "HEAD" }).then(r => {
-      if (r.ok) box.innerHTML = `<iframe src="${src}" title="Project preview" loading="lazy"></iframe>`;
+      if (r.ok) box.innerHTML = `<iframe src="${src}" title="Project preview"></iframe>`;
     }).catch(() => {});
   });
 }
