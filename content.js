@@ -96,11 +96,11 @@ const SOLUTIONS = [
 const PROJECTS = [
   {
     id: "01",
-    title: "CODE CRAFTED ROOM SHEET",
+    title: "HOSPITAL LAYOUT STUDY",
     tools: "DYNAMO PYTHON HTML CSS",
     embed: "Source/KEYPROJECT_01.html",
-    challenge: "Room data was scattered across multiple Revit schedules with no unified, printable output per room - coordinators had to manually compile information for each space.",
-    solution: "A fully automated pipeline that generates one formatted A4 PDF for each room, using live data directly from the Revit model. Dynamo extracts the room information, while a Python node structures the data into an HTML file and saves it to a designated directory. The HTML files are then converted into individually formatted PDF sheets, creating a complete and automated room documentation workflow.",
+    challenge: "Early hospital planning means fitting a complex programme into a given building while keeping related departments close together. Done by hand, it's slow, it yields only a few options, and it's hard to show which layout works best.",
+    solution: "I built a generative design workflow that links the building programme, the department relationships and the building mass directly in Revit. The tool generates many layout options automatically, scores each one against the planning rules, and turns the chosen option back into a Revit model, ready for design development.",
     workflow: [
       { title: "Extract",  text: "Dynamo reads room data directly from the live Revit model.", image: "" },
       { title: "Structure", text: "A Python node organizes the data and writes one HTML file per room.", image: "" },
@@ -109,11 +109,11 @@ const PROJECTS = [
   },
   {
     id: "02",
-    title: "PROJECT TITLE",
-    tools: "TOOL TOOL TOOL",
+    title: "CODE CRAFTED ROOM SHEET",
+    tools: "DYNAMO PYTHON HTML CSS",
     embed: "Source/KEYPROJECT_02.html",
-    challenge: "Write the challenge here.",
-    solution: "Write the solution here.",
+    challenge: "Room data was scattered across multiple Revit schedules with no unified, printable output per room - coordinators had to manually compile information for each space.",
+    solution: "A fully automated pipeline that generates one formatted A4 PDF for each room, using live data directly from the Revit model. Dynamo extracts the room information, while a Python node structures the data into an HTML file and saves it to a designated directory. The HTML files are then converted into individually formatted PDF sheets, creating a complete and automated room documentation workflow.",
     workflow: [
       { title: "Step 1", text: "Describe the step.", image: "" },
       { title: "Step 2", text: "Describe the step.", image: "" },
