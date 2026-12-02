@@ -98,7 +98,7 @@ const PROJECTS = [
     id: "01",
     title: "HOSPITAL LAYOUT STUDY",
     tools: "DYNAMO PYTHON HTML CSS",
-    embed: "Source/KEYPROJECT_01.html",
+    embed: "Source/KEYPROJECT_03.html",
     challenge: "Early hospital planning means fitting a complex programme into a given building while keeping related departments close together. Done by hand, it's slow, it yields only a few options, and it's hard to show which layout works best.",
     solution: "I built a generative design workflow that links the building programme, the department relationships and the building mass directly in Revit. The tool generates many layout options automatically, scores each one against the planning rules, and turns the chosen option back into a Revit model, ready for design development.",
     workflow: [
@@ -124,7 +124,7 @@ const PROJECTS = [
     id: "03",
     title: "PROJECT TITLE",
     tools: "TOOL TOOL TOOL",
-    embed: "Source/KEYPROJECT_03.html",
+    embed: "Source/KEYPROJECT_01.html",
     challenge: "Write the challenge here.",
     solution: "Write the solution here.",
     workflow: [
