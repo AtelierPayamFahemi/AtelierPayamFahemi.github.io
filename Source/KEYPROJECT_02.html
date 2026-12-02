@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Room Data Sheets from Revit</title>
+<style>
+/* ======================================================================
+   ROOM DATA SHEETS - workflow animation (Key Projects embed)
+   Same structure as the Generative Hospital Layout page.
+   All adjustable parameters are CSS custom properties below, plus the
+   CONFIG object at the top of the script (durations, palette, camera).
+   ====================================================================== */
+:root{
+  --navy:#0F1E3C;              /* placeholder square background          */
+  --grid-line:rgba(255,255,255,.06); /* faint white grid               */
+  --grid-size:32px;            /* grid module on screen                  */
+  --ink:#F2F5FA;               /* main text / line colour                */
+  --mute:rgba(242,245,250,.62);/* secondary text                         */
+  --accent:#FFB547;            /* relationships, highlights, progress    */
+  --panel:rgba(15,30,60,.82);  /* overlay cards                          */
+  --hair:rgba(255,255,255,.14);/* card borders                           */
+  --rds:#1a3a5c;               /* Room Data Sheet template navy (02.py)  */
+  --font:Calibri,Carlito,"Segoe UI",system-ui,sans-serif;
+  --mono:Consolas,"Cascadia Mono",ui-monospace,monospace;
+  --fs:clamp(11px,2.05vmin,17px); /* base text size, scales with the square */
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--navy);color:var(--ink);font-family:var(--font);overflow:hidden}
+#stage{position:relative;width:100vw;height:100vh;background-color:var(--navy);
+  background-image:linear-gradient(var(--grid-line) 1px,transparent 1px),linear-gradient(90deg,var(--grid-line) 1px,transparent 1px);
+  background-size:var(--grid-size) var(--grid-size);background-position:-1px -1px;font-size:var(--fs)}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+#side{position:absolute;right:4%;top:13%;width:min(36%,300px);transition:opacity .5s;pointer-events:none}
+.box{background:var(--panel);border:1px solid var(--hair);border-radius:10px;padding:.8em .9em;backdrop-filter:blur(3px)}
+.box h4{margin:0 0 .5em;font-size:.82em;font-weight:700;color:var(--mute);letter-spacing:.02em}
+.leg{display:grid;grid-template-columns:1fr;gap:.22em;font-size:.78em}
+.leg div{display:flex;align-items:center;gap:.5em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.leg i{flex:none;width:.9em;height:.9em;border-radius:2px}
+.kpi{display:grid;grid-template-columns:1fr auto;gap:.25em .8em;font-size:.86em}
+.kpi b{font-variant-numeric:tabular-nums;text-align:right;color:var(--ink)}
+.kpi span{color:var(--mute)}
+#cards{position:absolute;left:4%;right:4%;top:13%;height:52%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3%;align-items:center;pointer-events:none}
+.card{background:var(--panel);border:1px solid var(--hair);border-radius:10px;padding:.8em;opacity:0;transform:translateY(14px);transition:opacity .6s,transform .6s}
+.card.on{opacity:1;transform:none}
+.card .f{font-family:var(--mono);font-size:.62em;color:var(--mute);word-break:break-all;margin-bottom:.35em}
+.card b{display:block;font-size:1.02em}
+.card small{display:block;color:var(--mute);font-size:.72em;margin:.15em 0 .55em}
+.card svg{display:block;width:100%;height:auto}
+.code{font-family:var(--mono);font-size:.56em;line-height:1.5;color:#BFD3F2;white-space:pre;overflow:hidden;height:9.4em}
+.panel{position:absolute;left:0;right:0;bottom:0;padding:5% 4% 3.5%;background:linear-gradient(to top,rgba(15,30,60,.96) 55%,rgba(15,30,60,0))}
+.meta{display:flex;align-items:baseline;gap:.8em;color:var(--mute);font-size:.8em}
+.meta .tag{border:1px solid var(--hair);border-radius:99px;padding:.05em .7em}
+.panel h3{margin:.25em 0 .2em;font-size:1.5em;line-height:1.1;font-weight:700}
+.panel p{margin:0;max-width:62ch;color:var(--mute);font-size:.95em;line-height:1.4;min-height:2.8em}
+.ctl{display:flex;align-items:center;gap:.8em;margin-top:.9em}
+.ctl button{flex:none;width:2.6em;height:2.6em;min-width:34px;min-height:34px;border-radius:50%;border:1px solid var(--hair);background:transparent;color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.ctl button:hover,.ctl button:focus-visible{border-color:var(--accent);outline:none}
+.ctl svg{width:42%;height:42%;fill:currentColor}
+.bar{flex:1;display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+.bar a{height:1.6em;display:flex;align-items:center;cursor:pointer}
+.bar a i{display:block;height:3px;width:100%;background:rgba(255,255,255,.18);border-radius:2px;overflow:hidden}
+.bar a i b{display:block;height:100%;width:0;background:var(--accent)}
+.lab{position:absolute;transform:translate(-50%,-120%);font-size:.78em;background:var(--panel);border:1px solid var(--accent);color:var(--ink);padding:.2em .6em;border-radius:6px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .4s}
+/* ── mini Room Data Sheet (mirrors the 02.py html_template) ── */
+.sheet{background:#fff;color:#222;border-radius:3px;padding:.7em .8em;font-family:Arial,sans-serif;font-size:.5em;line-height:1.25;overflow:hidden}
+.sheet .sh-hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid var(--rds);padding-bottom:.3em;margin-bottom:.55em}
+.sheet .sh-hd span:first-child{font-weight:700;color:var(--rds);text-transform:uppercase;letter-spacing:.06em;font-size:1.15em}
+.sheet .sh-hd span:last-child{color:#888;text-align:right;font-size:.85em}
+.sheet .sh-band{background:var(--rds);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:.6em;padding:.4em .55em;margin-bottom:.55em;font-weight:700;text-transform:uppercase}
+.sheet .sh-band span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet .sh-band span:last-child{font-size:1.6em;opacity:.85;flex:none}
+.sheet .sh-t{background:#e8edf2;color:var(--rds);font-weight:700;text-transform:uppercase;font-size:.85em;padding:.2em .45em;border-left:3px solid var(--rds)}
+.sheet table{width:100%;border-collapse:collapse;table-layout:fixed;margin-bottom:.5em}
+.sheet td{border:1px solid #d0d7de;padding:.18em .4em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet td.l{background:#f5f7fa;font-weight:700;color:#444;width:40%}
+.sheet td.v{color:#222;opacity:0;transition:opacity .25s}
+.sheet td.v.on{opacity:1}
+@media (max-aspect-ratio:3/4){#cards{grid-template-columns:minmax(0,1fr);height:60%;top:11%;gap:2%}.card .f{display:none}#cC:has(.sheet){display:none}}
+</style></head><body>
+<div id="stage">
+  <canvas id="gl"></canvas>
+  <div id="cards">
+    <div class="card" id="cA"></div>
+    <div class="card" id="cB"></div>
+    <div class="card" id="cC"></div>
+  </div>
+  <div id="side"></div>
+  <div class="lab" id="lab0"></div><div class="lab" id="lab1"></div><div class="lab" id="lab2"></div>
+  <div class="panel">
+    <div class="meta"><span id="cnt"></span><span class="tag" id="tool"></span></div>
+    <h3 id="ttl"></h3><p id="txt"></p>
+    <div class="ctl">
+      <button id="prev" aria-label="Previous step"><svg viewBox="0 0 10 10"><path d="M7 1L2 5l5 4z"/></svg></button>
+      <button id="play" aria-label="Pause"><svg viewBox="0 0 10 10" id="pi"><path d="M2 1h2v8H2zM6 1h2v8H6z"/></svg></button>
+      <button id="next" aria-label="Next step"><svg viewBox="0 0 10 10"><path d="M3 1l5 4-5 4z"/></svg></button>
+      <div class="bar" id="bar"></div>
+    </div>
+  </div>
+</div>
+<!-- Room schedule, transcribed from the Revit <Room Data Sheet> schedule.
+     Field order = the dictionary keys written by 01.py:
+     Name, Number, Level, Area (m²), Ceiling Height, Occupancy, Occupant, Department, Comments, Wall Finish, Base Finish, Ceiling Finish -->
+<script type="application/json" id="data">{"keys":["Name","Number","Level","Area (m²)","Ceiling Height","Occupancy","Occupant","Department","Comments","Wall Finish","Base Finish","Ceiling Finish"],
+"rooms":[
+["Elevator","E01","Parking",5.74,0.0,"Parking","Parking","Facilities","Lift shaft - service area","Fire-rated cement board + epoxy paint","N/A","Concrete soffit sealed"],
+["Parking Garage","P01","Parking",957.58,2.4,"Parking","Parking","Facilities","Main car park","Exposed concrete sealer","N/A","Open concrete deck"],
+["Utility","P05","Parking",45.77,2.4,"Parking","Parking","MEP","Electrical/MEP room","Epoxy paint on blockwork","PVC skirting","Moisture-resistant gypsum board"],
+["Machine RM","P02","Parking",5.52,2.4,"Parking","Parking","MEP","Mechanical room","Epoxy paint on concrete","PVC skirting","Open concrete slab"],
+["Machine RM","P03","Parking",5.29,2.4,"Parking","Parking","MEP","Mechanical room","Epoxy paint on concrete","PVC skirting","Open concrete slab"],
+["Storage","P04","Parking",5.32,2.4,"Parking","Parking","Facilities","General storage","Painted plasterboard","PVC skirting","Open slab painted"],
+["Stair","S01","L1 - Block 35",17.15,3.2,"Restaurant","Parking","Circulation","Fire escape stair","Concrete with intumescent coating","Vinyl Base","Exposed concrete"],
+["Café","101","L1 - Block 35",59.73,3.0,"Restaurant","Restaurant","Food & Beverage","Public café area","Washable acrylic paint","Wood skirting","Acoustic gypsum ceiling"],
+["Café Kitchen","102","L1 - Block 35",40.26,3.0,"Restaurant","Restaurant","Food & Beverage","Commercial kitchen","Ceramic wall tiles (full height)","PVC hygienic base","Metal suspended ceiling"],
+["Outdoor Covered Dining","103","L1 - Block 35",62.67,3.0,"Restaurant","Restaurant","Food & Beverage","Semi-external dining","Weather-resistant paint","Wood skirting","Exterior gypsum board"],
+["Pocket Park","104","L1 - Block 35",164.98,3.0,"Outdoor Public","Outdoor Public","Public Realm","Landscaped courtyard","External render","N/A","Open to sky"],
+["Stair","S02","L1 - Block 37",17.93,3.0,"Outdoor Public","Outdoor Public","Circulation","Fire escape stair","Concrete with intumescent coating","Vinyl Base","Exposed concrete"],
+["Elevator","E02","L1 - Block 37",5.74,3.0,"Commercial","Retail","Retail","Passenger lift","Stainless steel panels","N/A","Metal ceiling system"],
+["Commercial/Retail","105","L1 - Block 37",137.94,3.0,"Commercial","Retail","Retail","Retail unit","Painted gypsum board","Vinyl Base","Acoustic ceiling grid"],
+["Residential Lobby","106","L1 - Block 37",88.54,3.0,"Residential Public","Residential","Residential","Main lobby","Decorative wall panels + paint","Wood skirting","Gypsum board with cove lighting"],
+["Utility","107","L1 - Block 37",34.29,3.0,"Residential Public","Residential","MEP","Service room","Painted plasterboard","PVC skirting","Moisture-resistant gypsum board"],
+["Commercial/Retail","108","L1 - Block 43",214.0,3.0,"Commercial","Retail","Retail","Retail unit","Painted gypsum board","Vinyl Base","Acoustic ceiling grid"],
+["Commercial/Retail","109","L1 - Block 43",105.22,3.0,"Commercial","Retail","Retail","Retail unit","Painted gypsum board","Vinyl Base","Acoustic ceiling grid"],
+["Stair","S03","L2",16.73,3.2,"Residential One Story","Residential","Circulation","Internal stair","Painted concrete","Vinyl Base","Exposed slab painted"],
+["Corridor","201","L2",55.38,2.4,"Residential One Story","Residential","Residential","Residential corridor","Washable acrylic paint","Wood skirting","Gypsum board ceiling"],
+["Live/Work Unit","202","L2",77.93,3.0,"Residential One Story","Residential","Residential","Apartment unit","Paint finish on plasterboard","Wood skirting","Gypsum board ceiling"],
+["Studio Unit","203","L2",55.08,3.0,"Residential One Story","Residential","Residential","Studio apartment","Paint finish on plasterboard","Wood skirting","Gypsum board ceiling"],
+["Two Story Studio Unit","204","L2",52.9,3.0,"Residential One Story","Residential","Residential","Duplex studio","Paint finish on plasterboard","Wood skirting","Gypsum board ceiling"],
+["Live/Work Unit","205","L2",102.67,3.0,"Residential One Story","Residential","Residential","Apartment unit","Paint finish on plasterboard","Wood skirting","Gypsum board ceiling"],
+["Mezzanine Dining","200","L2",78.83,3.0,"Restaurant","Restaurant","Food & Beverage","Upper dining area","Decorative paint finish","Wood skirting","Acoustic gypsum ceiling"],
+["Office Unit","301","L3",225.26,3.0,"Office","Office","Office","Open office","Painted gypsum board","Vinyl Base","Acoustic ceiling grid"],
+["Corridor","302","L3",61.0,2.4,"Residential One Story","Residential","Residential","Residential corridor","Washable acrylic paint","Wood skirting","Gypsum board ceiling"],
+["Live/Work Unit","303","L3",77.99,3.0,"Residential One Story","Residential","Residential","Apartment unit","Paint finish on plasterboard","Wood skirting","Gypsum board ceiling"],
+["Studio Unit","304","L3",55.08,3.0,"Residential One Story","Residential","Residential","Studio apartment","Paint finish on plasterboard","Wood skirting","Gypsum board ceiling"],
+["Live/Work Unit","306","L3",106.41,3.0,"Residential One Story","Residential","Residential","Apartment unit","Paint finish on plasterboard","Wood skirting","Gypsum board ceiling"],
+["Live/Work Unit","307","L3",102.67,3.0,"Residential One Story","Residential","Residential","Apartment unit","Paint finish on plasterboard","Wood skirting","Gypsum board ceiling"],
+["Live/Work Unit","308","L3",54.17,3.0,"Residential One Story","Residential","Residential","Apartment unit","Paint finish on plasterboard","Wood skirting","Gypsum board ceiling"],
+["Live/Work Unit","309","L3",71.16,3.0,"Residential One Story","Residential","Residential","Apartment unit","Paint finish on plasterboard","Wood skirting","Gypsum board ceiling"],
+["Office Unit","401","L4",216.03,3.0,"Office","Office","Office","Open office","Painted gypsum board","Vinyl Base","Acoustic ceiling grid"],
+["Two Story Studio Unit","406","L4",52.98,3.0,"Residential Two Story","Residential","Residential","Duplex studio","Paint finish on plasterboard","Wood skirting","Gypsum board ceiling"],
+["Corridor","402","L4",59.31,2.4,"Residential One Story","Residential","Residential","Residential corridor","Washable acrylic paint","Wood skirting","Gypsum board ceiling"],
+["Live/Work Unit","403","L4",78.03,3.0,"Residential One Story","Residential","Residential","Apartment unit","Paint finish on plasterboard","Wood skirting","Gypsum board ceiling"],
+["Studio Unit","404","L4",55.08,3.0,"Residential One Story","Residential","Residential","Studio apartment","Paint finish on plasterboard","Wood skirting","Gypsum board ceiling"],
+["Live/Work Unit","407","L4",106.44,3.0,"Residential One Story","Residential","Residential","Apartment unit","Paint finish on plasterboard","Wood skirting","Gypsum board ceiling"],
+["Live/Work Unit","408","L4",102.67,3.0,"Residential One Story","Residential","Residential","Apartment unit","Paint finish on plasterboard","Wood skirting","Gypsum board ceiling"],
+["Live/Work Unit","409","L4",54.15,3.0,"Residential One Story","Residential","Residential","Apartment unit","Paint finish on plasterboard","Wood skirting","Gypsum board ceiling"],
+["Live/Work Unit","410","L4",71.31,3.0,"Residential One Story","Residential","Residential","Apartment unit","Paint finish on plasterboard","Wood skirting","Gypsum board ceiling"],
+["Live/Work Loft Unit","405","L4",67.16,3.0,"Residential Two Story","Residential","Residential","Loft apartment","Paint finish on plasterboard","Wood skirting","Gypsum board ceiling"],
+["Office Unit","501","L5",207.51,3.0,"Office","Office","Office","Executive office","Painted gypsum board","Vinyl Base","Acoustic ceiling grid"],
+["Corridor","502","L5",75.46,2.4,"Outdoor Public","Outdoor Public","Public Realm","Public circulation","Washable acrylic paint","Wood skirting","Gypsum board ceiling"],
+["Green Roof","503","L5",28.25,3.0,"Outdoor Public","Outdoor Public","Public Realm","Public circulation","Washable acrylic paint","N/A","N/A"],
+["Studio Unit","504","L5",55.08,3.0,"Residential One Story","Residential","Residential","Apartment unit","Paint finish on plasterboard","Wood skirting","Acoustic ceiling grid"],
+["Green Roof","505","L5",74.69,3.0,"Outdoor Public","Outdoor Public","Public Realm","Public circulation","N/A","N/A","N/A"],
+["Live/Work Unit","506","L5",102.67,3.0,"Residential One Story","Residential","Residential","Apartment unit","Paint finish on plasterboard","Wood skirting","Acoustic ceiling grid"],
+["Live/Work Unit","507","L5",84.96,3.0,"Residential One Story","Residential","Residential","Apartment unit","Paint finish on plasterboard","Wood skirting","Acoustic ceiling grid"],
+["Private Patio","508","L5",18.96,3.0,"Outdoor Private","Residential","Public Realm","Public circulation","N/A","N/A","N/A"],
+["Green Roof","R10","Green Roof Hardscape",481.0,"N/A","Outdoor Public","Outdoor Public","Public Realm","Public circulation","N/A","N/A","N/A"],
+["Bandstand","R11","Green Roof Hardscape",68.21,"N/A","Outdoor Public","Outdoor Public","Public Realm","Public circulation","N/A","N/A","N/A"],
+["Storage","R12","Green Roof Hardscape",10.75,"N/A","Outdoor Public","Outdoor Public","Public Realm","Public circulation","N/A","Vinyl Base","Acoustic ceiling grid"]
+]}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+/* ---------------- CONFIG ---------------- */
+const CONFIG={
+  dept:{'Facilities':'#9FD3E8','MEP':'#B9A6F2','Circulation':'#E6E1D3','Food & Beverage':'#F2A65E',
+        'Public Realm':'#7FD69A','Retail':'#F2C572','Residential':'#8EC5FF','Office':'#E8A0BF'}, // one per Department
+  gridCell:'#2C4775', dimCell:'#1E3258', line:'#F2F5FA', accent:'#FFB547', paper:'#FFFFFF',
+  rotSpeed:0.11,          // rad/s
+  camDist:150, camHeight:76, lookY:10, fov:30,
+  // schematic massing: every level block is sized from the room areas of the schedule
+  depth:22,               // m, depth of every floor plate
+  gap:1.6,                // m, gap between the three L1 blocks
+  inset:.35,              // m, gap between room volumes
+  levels:[                // display elevation / floor-to-floor; b = Revit level names on that plate
+    {n:'Parking',z:0,   h:3.0,b:['Parking']},
+    {n:'L1',     z:3.0, h:3.8,b:['L1 - Block 35','L1 - Block 37','L1 - Block 43']},
+    {n:'L2',     z:6.8, h:3.8,b:['L2']},
+    {n:'L3',     z:10.6,h:3.6,b:['L3']},
+    {n:'L4',     z:14.2,h:3.6,b:['L4']},
+    {n:'L5',     z:17.8,h:3.6,b:['L5']},
+    {n:'Roof',   z:21.4,h:1.4,b:['Green Roof Hardscape']}],
+  picks:['102','306','501'],   // the three rooms followed through the workflow
+  folder:'C:\\Users\\pfahe\\Desktop\\RoomDataSheet',   // String node in the graph
+  steps:[7,8,7,8,10,10,9,8]    // seconds per step
+};
+const D=JSON.parse(document.getElementById('data').textContent);
+const STEPS=[
+ {t:'Three inputs',tool:'Revit · Dynamo · HTML',x:'The Revit room schedule (54 rooms, 12 fields), a five-node Dynamo graph and the A4 HTML template of the Room Data Sheet.'},
+ {t:'The building, level by level',tool:'Revit',x:'Parking, three L1 blocks, L2 to L5 and the green roof hardscape. Schematic massing: each floor plate is sized from the room areas in the schedule.'},
+ {t:'Every room is collected',tool:'Dynamo · All Elements of Category',x:'Categories set to Rooms feeds All Elements of Category. Every room in the model reaches the first Python node as a Revit element.'},
+ {t:'Parameters are read',tool:'Python · 01',x:'Twelve parameters are read by name. The storage type decides how: areas to m², lengths to m, IDs to names. Empty values become N/A; rooms with zero area are skipped.'},
+ {t:'One dictionary per room',tool:'Python · 01 → OUT',x:'Each room becomes a dictionary of name, number, level, area, ceiling height, occupancy, occupant, department, comments and three finishes.'},
+ {t:'Values fill the template',tool:'Python · 02 · html_template.format',x:'The second node takes the dictionaries and the output folder. Every dictionary fills the A4 template: identification data, subdivisions, finishes and a blank note.'},
+ {t:'One HTML file per room',tool:'Python · 02 · write',x:'Files are named Number_Name and written in UTF-8 to the folder set in the String node.'},
+ {t:'Exported to PDF',tool:'Export PDF',x:'Each HTML sheet is exported as an A4 PDF: one Room Data Sheet per room, ready to issue.'}
+];
+const css=getComputedStyle(document.documentElement);
+const $=id=>document.getElementById(id);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const K=D.keys, N=D.rooms.length, LV=CONFIG.levels, NL=LV.length;
+const revitLevels=[...new Set(D.rooms.map(r=>r[2]))];
+
+/* ---------------- schematic massing from the schedule ---------------- */
+// rooms: r[0]=Name r[1]=Number r[2]=Level r[3]=Area r[4]=Ceiling Height r[7]=Department
+const R=D.rooms.map((r,i)=>({i,row:r,name:r[0],num:r[1],lev:r[2],area:r[3],ch:r[4],dept:r[7]}));
+const blocks=[];
+function tree(items,x0,y0,x1,y1,L){          // area-proportional split, longest side first
+  if(items.length===1){Object.assign(items[0],{L,x0,y0,x1,y1});return;}
+  const tot=items.reduce((s,r)=>s+r.area,0);let acc=0,k=0;
+  for(;k<items.length-1;k++){acc+=items[k].area;if(acc>=tot/2)break;}
+  const A=items.slice(0,k+1),B=items.slice(k+1),f=A.reduce((s,r)=>s+r.area,0)/tot;
+  if(x1-x0>=y1-y0){const xm=x0+(x1-x0)*f;tree(A,x0,y0,xm,y1,L);tree(B,xm,y0,x1,y1,L);}
+  else{const ym=y0+(y1-y0)*f;tree(A,x0,y0,x1,ym,L);tree(B,x0,ym,x1,y1,L);}
+}
+LV.forEach((lv,L)=>{
+  const bl=lv.b.map(n=>{const it=R.filter(r=>r.lev===n);return{it,w:it.reduce((s,r)=>s+r.area,0)/CONFIG.depth};});
+  let x=-(bl.reduce((s,b)=>s+b.w,0)+CONFIG.gap*(bl.length-1))/2;
+  bl.forEach(b=>{const x0=x,x1=x+b.w,y0=-CONFIG.depth/2,y1=CONFIG.depth/2;x=x1+CONFIG.gap;
+    blocks.push({L,x0,y0,x1,y1});tree(b.it.slice().sort((a,c)=>c.area-a.area),x0,y0,x1,y1,L);});
+});
+// display height of every room volume = its Ceiling Height value (0.0 stays flat, N/A = thin slab)
+R.forEach(r=>{r.hD=typeof r.ch==='number'?(r.ch>0?Math.min(r.ch,LV[r.L].h-.3)*.96:.12):.45;
+  r.cx=(r.x0+r.x1)/2;r.cy=(r.y0+r.y1)/2;r.w=Math.max(.3,r.x1-r.x0-CONFIG.inset);r.d=Math.max(.3,r.y1-r.y0-CONFIG.inset);});
+const PICK=CONFIG.picks.map(n=>R.find(r=>r.num===n)).filter(Boolean);
+const isPick=new Set(PICK.map(r=>r.i));
+const W=(x,y,z)=>new THREE.Vector3(x,z,-y);
+const ZTOP=LV[NL-1].z+LV[NL-1].h;
+
+/* ---------------- three.js scene ---------------- */
+const canvas=$('gl');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+renderer.setClearColor(0x000000,0);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(CONFIG.fov,1,1,2000);
+scene.add(new THREE.AmbientLight(0xffffff,.72));
+const sun=new THREE.DirectionalLight(0xffffff,.6);sun.position.set(60,110,40);scene.add(sun);
+const lineMat=(c,o)=>new THREE.LineBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false});
+
+// floor plate outlines (drawn progressively)
+const op=[];
+blocks.forEach(b=>{const z=LV[b.L].z,p=[[b.x0,b.y0],[b.x1,b.y0],[b.x1,b.y1],[b.x0,b.y1]];
+  p.forEach((a,k)=>{const c=p[(k+1)%4],A=W(a[0],a[1],z),B=W(c[0],c[1],z);op.push(A.x,A.y,A.z,B.x,B.y,B.z);});});
+const outGeo=new THREE.BufferGeometry();outGeo.setAttribute('position',new THREE.Float32BufferAttribute(op,3));
+const outlines=new THREE.LineSegments(outGeo,lineMat(CONFIG.line,.9));scene.add(outlines);
+const OUTV=op.length/3;
+
+// extruded mass (faces + edges)
+const massFace=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide});
+const massEdge=lineMat(CONFIG.line,0);const mass=new THREE.Group();scene.add(mass);
+blocks.forEach(b=>{const h=LV[b.L].h*.94,g=new THREE.BoxGeometry(b.x1-b.x0,h,b.y1-b.y0);
+  g.translate((b.x0+b.x1)/2,LV[b.L].z+h/2,-(b.y0+b.y1)/2);
+  mass.add(new THREE.Mesh(g,massFace));mass.add(new THREE.LineSegments(new THREE.EdgesGeometry(g),massEdge));});
+
+// rooms as instanced volumes
+const cellMesh=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshLambertMaterial({color:0xffffff}),N);
+cellMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(cellMesh);
+const M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),V=new THREE.Vector3(),S=new THREE.Vector3(),COL=new THREE.Color();
+cellMesh.setColorAt(0,COL.set(CONFIG.gridCell));
+const DC={};Object.entries(CONFIG.dept).forEach(([k,v])=>DC[k]=new THREE.Color(v));
+const GRID=new THREE.Color(CONFIG.gridCell),DIM=new THREE.Color(CONFIG.dimCell),PAPER=new THREE.Color(CONFIG.paper),ACC=new THREE.Color(CONFIG.accent);
+const deptCol=r=>DC[r.dept]||GRID;
+
+// dashed leaders from the three followed rooms
+const leaders=PICK.map((r,i)=>{const top=LV[r.L].z+.15+r.hD,end=W(r.cx,r.cy,ZTOP+4+i*5.5);   // staggered label heights
+  const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([W(r.cx,r.cy,top),end]),new THREE.LineDashedMaterial({color:CONFIG.accent,dashSize:1,gapSize:.8,transparent:true,opacity:0}));
+  l.computeLineDistances();l.material.depthTest=false;l.renderOrder=5;scene.add(l);return{r,line:l,end};});
+
+/* ---------------- Python behaviour, mirrored ---------------- */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const py=v=>typeof v==='number'?(Number.isInteger(v)?v.toFixed(1):String(v)):String(v);        // str() of a Python float
+const pyRepr=v=>typeof v==='number'?py(v):`'${v}'`;
+const safeName=r=>`${String(r.num).replace(/\//g,'-')}_${String(r.name).replace(/\//g,'-').replace(/ /g,'_').slice(0,30)}.html`; // 02.py
+const fmt=n=>n.toLocaleString('en-US');
+const totA=R.reduce((s,r)=>s+r.area,0);
+
+/* ---------------- 2D overlays ---------------- */
+// step 0 cards: schedule, Dynamo graph, template
+const groupCol=['#F28C8C','#F2A65E','#E8A0BF'];
+const schedSVG=`<rect x="0" y="0" width="98" height="8" fill="${groupCol[0]}" opacity=".75"/><rect x="99" y="0" width="56" height="8" fill="${groupCol[1]}" opacity=".75"/><rect x="156" y="0" width="44" height="8" fill="${groupCol[2]}" opacity=".75"/>
+<text x="49" y="5.8" font-size="5" text-anchor="middle" fill="#0F1E3C">Identity Data</text><text x="127" y="5.8" font-size="5" text-anchor="middle" fill="#0F1E3C">Descriptions</text><text x="178" y="5.8" font-size="5" text-anchor="middle" fill="#0F1E3C">Finishing</text>`+
+  R.filter((r,i)=>i%3===0).slice(0,17).map((r,k)=>`<g class="s" opacity="0"><rect x="0" y="${11+k*7}" width="2.6" height="4.6" fill="${CONFIG.dept[r.dept]}"/><text x="5" y="${15+k*7}" font-size="4.6" fill="rgba(242,245,250,.85)">${esc(r.lev)}</text><text x="44" y="${15+k*7}" font-size="4.6" fill="rgba(242,245,250,.85)">${esc(r.num)}  ${esc(r.name)}</text><text x="128" y="${15+k*7}" font-size="4.6" text-anchor="end" fill="#BFD3F2">${r.area.toFixed(2)} m²</text><text x="133" y="${15+k*7}" font-size="4.6" fill="rgba(242,245,250,.55)">${esc(r.dept)}</text></g>`).join('');
+const node=(x,y,w,t,sub)=>`<g class="n" opacity="0"><rect x="${x}" y="${y}" width="${w}" height="20" rx="2" fill="#3A3A3A" stroke="rgba(255,255,255,.25)" stroke-width=".5"/><text x="${x+4}" y="${y+8}" font-size="5.2" fill="#F2F5FA">${t}</text><text x="${x+4}" y="${y+15.5}" font-size="4.2" fill="rgba(242,245,250,.6)">${sub}</text></g>`;
+const wire=d=>`<path class="w" d="${d}" fill="none" stroke="#5BB8F2" stroke-width="1" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>`;
+const dynSVG=`<rect x="98" y="14" width="46" height="44" rx="3" fill="${groupCol[1]}" opacity=".22"/><text x="100" y="21" font-size="4.6" fill="${groupCol[1]}">Reading parameters</text>
+<rect x="148" y="36" width="50" height="44" rx="3" fill="${groupCol[1]}" opacity=".32"/><text x="150" y="43" font-size="4.6" fill="${groupCol[1]}">Generating html</text>`+
+  wire('M40 64 C45 64 45 64 50 64')+wire('M94 64 C98 64 98 36 102 36')+wire('M142 36 C147 36 148 58 152 58')+wire('M142 100 C148 100 146 66 152 66')+
+  node(2,54,38,'Categories','Rooms')+node(50,54,44,'All Elements','of Category')+node(102,26,40,'Python Script','01 · CPython3')+node(102,90,40,'String','output folder')+node(152,48,44,'Python Script','02 · IN[0] IN[1]');
+const tplLines=['<div class="room-band">','  <div class="room-name">{name}</div>','  <div class="room-number">{number}</div>','</div>',
+  '<div class="section-title">Identification Data</div>','  <td class="value">{level}</td>','  <td class="value">{ceiling_height}</td>','  <span class="area-value">{area}</span>',
+  '<div class="section-title">Subdivisions</div>','  <td class="value">{occupancy}</td>','  <td class="value">{department}</td>',
+  '<div class="section-title">Finishing</div>','  <td class="value">{wall_finish}</td>','  <td class="value">{ceiling_finish}</td>'];
+const CARDS_IN=[
+  `<div class="f">Revit · &lt;Room Data Sheet&gt; schedule</div><b>Room schedule</b><small>${N} rooms · ${K.length} fields · ${revitLevels.length} levels</small><svg id="sch" viewBox="0 0 200 130">${schedSVG}</svg>`,
+  `<div class="f">Dynamo · CPython3</div><b>Dynamo graph</b><small>5 nodes · 2 Python scripts</small><svg id="dyn" viewBox="0 0 200 130">${dynSVG}</svg>`,
+  `<div class="f">02.py · html_template</div><b>Room Data Sheet template</b><small>A4 · 3 sections · 12 placeholders</small><div class="code" id="code"></div>`];
+// step 5 cards: the three followed rooms as filled sheets (same layout as the 02.py template)
+const rows=(r,ids)=>ids.map(([lab,k])=>`<tr><td class="l">${lab}</td><td class="v">${esc(py(r.row[k]))}${k===3?' m²':''}</td></tr>`).join('');
+const sheetHTML=r=>`<div class="f">${esc(safeName(r))}</div><div class="sheet">
+  <div class="sh-hd"><span>Room Data Sheet</span><span>Room Number: ${esc(r.num)}<br>Level: ${esc(r.lev)}</span></div>
+  <div class="sh-band"><span>${esc(r.name)}</span><span>${esc(r.num)}</span></div>
+  <div class="sh-t">Identification Data</div><table>${rows(r,[['Room Name',0],['Number',1],['Level',2],['Ceiling Height',4],['Area',3]])}</table>
+  <div class="sh-t">Subdivisions</div><table>${rows(r,[['Occupancy',5],['Occupant',6],['Department',7],['Comments',8]])}</table>
+  <div class="sh-t">Finishing</div><table>${rows(r,[['Wall Finish',9],['Base Finish',10],['Ceiling Finish',11]])}</table>
+  <div class="sh-t">Note</div><table><tr><td style="height:2.6em;color:#bbb;font-style:italic">Space for additional note...</td></tr></table></div>`;
+const CARDS_RDS=PICK.map(sheetHTML);
+let cardMode='';
+function setCards(m){if(m===cardMode)return;cardMode=m;const src=m==='in'?CARDS_IN:CARDS_RDS;['cA','cB','cC'].forEach((id,i)=>$(id).innerHTML=src[i]||'');}
+
+const side=$('side');
+const perLevel=revitLevels.map(n=>[n,R.filter(r=>r.lev===n).length]);
+function sideHTML(s){
+  if(s===2)return `<div class="box"><h4>Rooms per Revit level</h4><div class="kpi">${perLevel.map(([n,c])=>`<span>${esc(n)}</span><b>${c}</b>`).join('')}<span>Total</span><b>${N}</b></div></div>`;
+  if(s===3)return `<div class="box"><h4>Department</h4><div class="leg">${Object.entries(CONFIG.dept).map(([n,c])=>`<div><i style="background:${c}"></i>${esc(n)}</div>`).join('')}</div></div>`;
+  if(s===4)return `<div class="box"><h4 id="dh"></h4><div class="kpi" id="kpi"></div></div>`;
+  if(s===6)return `<div class="box"><h4>Writing to …\\RoomDataSheet</h4><div class="kpi"><span>HTML files</span><b id="fc"></b></div><div class="code" id="fl" style="margin-top:.5em;height:7.8em"></div></div>`;
+  if(s===7)return `<div class="box"><h4>Room Data Sheets</h4><div class="kpi"><span>Rooms read</span><b>${N}</b><span>Fields per sheet</span><b>${K.length}</b><span>HTML files</span><b>${N}</b><span>PDF files</span><b id="pc"></b><span>Total area</span><b>${fmt(Math.round(totA))} m²</b></div></div>`;
+  return '';
+}
+let lastDict=-1,lastDictN=-1;
+function dict(a,n){const r=PICK[a];if(!r||(a===lastDict&&n===lastDictN))return;lastDict=a;lastDictN=n;
+  $('dh').textContent=`Room dictionary · ${r.num}`;
+  $('kpi').innerHTML=K.slice(0,n).map((k,j)=>`<span>'${esc(k)}'</span><b>${esc(pyRepr(r.row[j]))}</b>`).join('');}
+
+/* ---------------- timeline ---------------- */
+const bar=$('bar');bar.innerHTML=STEPS.map((s,i)=>`<a data-i="${i}" title="${esc(s.t)}"><i><b></b></i></a>`).join('');
+let step=0,t=0,playing=!reduce,visible=true,last=performance.now(),angle=.7,shownStep=-1,shownSide=-1;
+const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2, clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), seg=(p,a,b)=>clamp((p-a)/(b-a));
+function go(i){step=(i+STEPS.length)%STEPS.length;t=0;}
+$('prev').onclick=()=>go(step-1);$('next').onclick=()=>go(step+1);
+$('play').onclick=()=>{playing=!playing;$('pi').innerHTML=playing?'<path d="M2 1h2v8H2zM6 1h2v8H6z"/>':'<path d="M3 1l5 4-5 4z"/>';$('play').setAttribute('aria-label',playing?'Pause':'Play');};
+if(!playing)$('pi').innerHTML='<path d="M3 1l5 4-5 4z"/>';
+bar.querySelectorAll('a').forEach(a=>a.onclick=()=>go(+a.dataset.i));
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(step+1);if(e.key==='ArrowLeft')go(step-1);if(e.key===' '){e.preventDefault();$('play').click();}});
+new IntersectionObserver(es=>{visible=es[0].isIntersecting;}).observe($('stage'));
+
+function setText(){const s=STEPS[step];$('cnt').textContent=`${step+1} / ${STEPS.length}`;$('tool').textContent=s.tool;$('ttl').textContent=s.t;$('txt').textContent=s.x;}
+
+/* room state for every frame: colour + height + visibility */
+function cellsFrame(s,p){
+  const nC=s===3?ease(seg(p,.05,.6))*N:0, grow=s===3?ease(seg(p,.45,.9)):s>3?1:0;
+  const dimA=s===4?.85*ease(seg(p,0,.2)):s===5?.85:0;
+  const q6=s===6?seg(p,.05,.85)*N:0, q7=s===7?seg(p,.05,.7)*N:0;
+  for(let k=0;k<N;k++){const r=R[k];let vis=1;
+    if(s<2)vis=0;
+    else if(s===2)vis=ease(seg(p*1.25-r.L/NL*.75,0,.35));
+    const h=.4+(r.hD-.4)*grow;
+    if(s===2||(s===3&&k>=nC))COL.copy(GRID);else COL.copy(deptCol(r));
+    if(dimA>0)isPick.has(k)?COL.lerp(PAPER,dimA*.3):COL.lerp(DIM,dimA);
+    if(s===6){const age=q6-k;if(age<0)COL.lerp(DIM,.6);else if(age<3)COL.lerp(PAPER,1-age/3);}
+    if(s===7){const age=q7-k;if(age>=0&&age<3)COL.lerp(ACC,1-age/3);}
+    V.set(r.cx,LV[r.L].z+.15+h/2,-r.cy);S.set(r.w*Math.max(vis,.001),h*Math.max(vis,.001),r.d*Math.max(vis,.001));
+    M4.compose(V,Q,S);cellMesh.setMatrixAt(k,M4);cellMesh.setColorAt(k,COL);}
+  cellMesh.instanceMatrix.needsUpdate=true;cellMesh.instanceColor.needsUpdate=true;
+  return {q6,q7};
+}
+
+function frame(s,p){
+  if(s!==shownStep){shownStep=s;setText();}
+  if(s!==shownSide){shownSide=s;side.innerHTML=sideHTML(s);lastDict=-1;}
+  // cards: inputs (step 0) and filled sheets (step 5)
+  if(s===0)setCards('in');if(s===5)setCards('rds');
+  const cardsOn=(s===0||s===5)&&p<.94;['cA','cB','cC'].forEach((id,i)=>$(id).classList.toggle('on',cardsOn&&p>i*.1));
+  if(s===0){
+    const sr=document.querySelectorAll('#sch .s'),ns=Math.floor(seg(p,.05,.5)*sr.length);sr.forEach((g,i)=>g.setAttribute('opacity',i<ns?1:0));
+    document.querySelectorAll('#dyn .n').forEach((g,i)=>g.setAttribute('opacity',seg(p,.12+i*.07,.2+i*.07)));
+    document.querySelectorAll('#dyn .w').forEach((w,i)=>w.setAttribute('stroke-dashoffset',(1-ease(seg(p,.2+i*.08,.32+i*.08))).toFixed(3)));
+    const nl=Math.floor(seg(p,.25,.75)*tplLines.length);$('code').textContent=tplLines.slice(Math.max(0,nl-6),nl).join('\n');}
+  if(s===5)document.querySelectorAll('#cards .card').forEach((c,i)=>{const nv=Math.floor(seg(p,.12+i*.08,.62+i*.08)*12);c.querySelectorAll('td.v').forEach((td,j)=>td.classList.toggle('on',j<nv));});
+  // outlines + mass
+  const od=s===0?0:s===1?ease(seg(p,0,.5)):1;outGeo.setDrawRange(0,Math.floor(od*OUTV/2)*2);
+  outlines.material.opacity=s<=2?.9:s===7?.55:.35;
+  const mf=s===1?seg(p,.45,.8):s===2?1-seg(p,0,.5):0;massFace.opacity=.07*mf;massEdge.opacity=.5*mf;
+  const {q6,q7}=cellsFrame(s,p);
+  // the three followed rooms
+  const la=s===4?Math.min(PICK.length-1,Math.floor(seg(p,.15,.97)*PICK.length)):-1;
+  leaders.forEach((l,i)=>{const el=$('lab'+i),o=s===4?seg(p,.04,.15):0;l.line.material.opacity=o*(i===la?1:.55);
+    if(o>0){const v=l.end.clone();v.project(camera);el.textContent=`${l.r.num} · ${l.r.name}`;el.style.left=((v.x+1)/2*100)+'%';el.style.top=((1-v.y)/2*100)+'%';el.style.opacity=o*(i===la?1:.55);}
+    else el.style.opacity=0;});
+  if(s===4&&la>=0){const lp=seg(p,.15+la*.27,.15+(la+1)*.27);dict(la,Math.max(1,Math.ceil(seg(lp,0,.55)*K.length)));}
+  if(s===6){const n=Math.min(N,Math.floor(q6));$('fc').textContent=`${n} / ${N}`;$('fl').textContent=R.slice(Math.max(0,n-6),n).map(safeName).join('\n');}
+  if(s===7)$('pc').textContent=`${Math.min(N,Math.floor(q7))} / ${N}`;
+  side.style.opacity=((s>=2&&s!==5)&&p>.04)?1:0;
+  // progress bar
+  bar.querySelectorAll('b').forEach((b,i)=>b.style.width=(i<s?100:i===s?p*100:0)+'%');
+}
+
+function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(w,h,false);
+  camera.aspect=w/h;camera.updateProjectionMatrix();camera.setViewOffset(w,h,0,h*.1,w,h);
+  const fit=Math.max(1,1/Math.min(1,camera.aspect));camera.userData.dist=CONFIG.camDist*fit;}
+new ResizeObserver(resize).observe(canvas);resize();
+
+function loop(now){
+  const dt=Math.min(.1,(now-last)/1000);last=now;
+  if(visible&&!document.hidden){
+    if(playing){t+=dt;if(t>=CONFIG.steps[step]){go(step+1);}}
+    if(!reduce)angle+=dt*CONFIG.rotSpeed;
+    const p=clamp(t/CONFIG.steps[step]);
+    const d=camera.userData.dist||CONFIG.camDist;
+    camera.position.set(Math.cos(angle)*d,CONFIG.camHeight*(d/CONFIG.camDist),Math.sin(angle)*d);camera.lookAt(0,CONFIG.lookY,0);
+    frame(step,p);renderer.render(scene,camera);}
+  requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+}
+</script>
+</body></html>
