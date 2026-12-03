@@ -169,19 +169,11 @@ const CERTIFICATES = [
   {
     title: "BIM MANAGER - SECOND MASTER'S DEGREE",
     text: "Write a short description of the certificate.",
-    hours: "00 h",
-    issuer: "Issuer name",
-    year: "0000",
-    image: "CERTIFICATE_Name04"
+    hours: "1 Year",
+    issuer: "Politecnico di Milano (Scuola Master Fratelli Pesenti)",
+    year: "2020",
+    image: "CERTIFICATE_BIM Manager"
   },
-  {
-    title: "CERTIFICATE TITLE",
-    text: "Write a short description of the certificate.",
-    hours: "00 h",
-    issuer: "Issuer name",
-    year: "0000",
-    image: "CERTIFICATE_Name05"
-  }
 ];
 
 
