@@ -168,7 +168,7 @@ const CERTIFICATES = [
   },
   {
     title: "BIM MANAGER - SECOND MASTER'S DEGREE",
-    text: "Write a short description of the certificate.",
+    text: "Information management across the project lifecycle, WBS development, clash detection, project validation, tenders/procurement, and construction progress tracking. Coordination across architectural, structural, mechanical, and electrical disciplines, plus structural, energy, and acoustic analyses.  Cost estimating, quantity surveying (cost planning, commercial/cost management, risk management), financial analysis, and regulatory compliance.",
     hours: "1 Year",
     issuer: "Politecnico di Milano (Scuola Master Fratelli Pesenti)",
     year: "2020",
