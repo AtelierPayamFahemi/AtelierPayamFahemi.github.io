@@ -143,31 +143,31 @@ const PROJECTS = [
    ===================================================================== */
 const CERTIFICATES = [
   {
+    title: "Autodesk Certified Professional in BIM Management for Building",
+    text: "Demonstrate the knowledge on a variety of project typologies which include multidisciplinary project design, management, and collaboration; quality assurance; and toolset expertise.",
+    hours: "7 hr. 30 min.",
+    issuer: "Autodesk",
+    year: "2026",
+    image: "CERTIFICATE_BIM Management for Building"
+  },
+  {
     title: "BUILDING SMART - FOUNDATION",
     text: "Demonstrates knowledge and complete mastery of the fundamentals of OpenBIM.",
     hours: "16 h",
     issuer: "BuildingSMART International",
-    year: "2025",
+    year: "0000",
     image: "CERTIFICATE_BIM Foundation"
   },
   {
-    title: "CERTIFICATE TITLE",
-    text: "Write a short description of the certificate.",
-    hours: "00 h",
-    issuer: "Issuer name",
-    year: "0000",
-    image: "CERTIFICATE_Name02"
+    title: "CDE MANAGER",
+    text: "Demonstrates the verified technical skills, knowledge, and experience of the figure to configure, manage, and secure a Common Data Environment (CDE / ACDat) in Building Information Modeling (BIM) projects.",
+    hours: "8 h",
+    issuer: "CEPAS",
+    year: "2026",
+    image: "CERTIFICATE_CDE Manager"
   },
   {
-    title: "CERTIFICATE TITLE",
-    text: "Write a short description of the certificate.",
-    hours: "00 h",
-    issuer: "Issuer name",
-    year: "0000",
-    image: "CERTIFICATE_Name03"
-  },
-  {
-    title: "CERTIFICATE TITLE",
+    title: "BIM MANAGER - SECOND MASTER'S DEGREE",
     text: "Write a short description of the certificate.",
     hours: "00 h",
     issuer: "Issuer name",
