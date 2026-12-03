@@ -72,13 +72,13 @@ const SOLUTIONS = [
     label: "Data & Coordination",
     intro: "Structuring BIM data for interoperability, rule-based model checking and live reporting dashboards for project stakeholders.",
     tools: ["IFC", "IDS", "POWER BI", "SOLIBRI", "NAVISWORKS"],
-    problem: "",         // ← write the Problem text here
-    result: ""           // ← write the Result text here
+    problem: "Poorly structured BIM data and inconsistent information standards reduce interoperability, hinder automated quality control, and make project reporting time-consuming and unreliable.",
+    result: "Structuring BIM data using standardized information requirements enables seamless interoperability, rule-based model checking, and live reporting dashboards, improving data quality, project transparency, and informed decision-making."
   },
   {
     label: "Visualization Pipeline",
     intro: "Building end-to-end visualization workflows from BIM model to photorealistic render, integrating AI post-processing for final outputs.",
-    tools: ["", "", ""], // ← write the 3 tool names here
+    tools: ["REVIT-RENDER", "PHOTOSHOP-MARK UP", "CHATGPT"],
     problem: "Architectural visualization workflows often require multiple disconnected software platforms, repetitive file transfers, and extensive manual post-processing, resulting in longer production times and inconsistent outputs.",
     result: "An end-to-end visualization workflow seamlessly transforms BIM models into photorealistic renders, integrating AI-assisted post-processing to accelerate production, enhance visual quality, and ensure consistent deliverables."
   }
