@@ -143,7 +143,7 @@ const PROJECTS = [
    ===================================================================== */
 const CERTIFICATES = [
   {
-    title: "Autodesk Certified Professional in BIM Management for Building Design",
+    title: "Autodesk Cert. Prof. in BIM Management for Building Design",
     text: "Demonstrate the knowledge on a variety of project typologies which include multidisciplinary project design, management, and collaboration; quality assurance; and toolset expertise.",
     hours: "7 hr. 30 min.",
     issuer: "Autodesk",
