@@ -318,7 +318,14 @@ body.hdr-nav .flyer-cta { opacity: 0; pointer-events: none; }
 .pin { position: relative; }
 .stage { position: relative; min-height: 100vh; min-height: 100svh; }
 @media (min-width: 900px) and (min-height: 560px) {
-  .pin > .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+  .pin > .stage { position: sticky; top: 0; z-index: 1; height: 100vh; height: 100svh; overflow: hidden; background: var(--page-bg); transition: clip-path .5s var(--ease); }
+  /* cover transition: the page underneath dims (never the header strip) */
+  .pin > .stage::after {
+    content: ""; position: absolute; inset: var(--header-h) 0 0 0; z-index: 30;
+    background: var(--navy); opacity: var(--veil, 0); pointer-events: none;
+  }
+  /* the sliding page stops under the header: its top strip shows once it has arrived */
+  .pin.is-covering > .stage { clip-path: inset(var(--header-h) 0 0 0); }
 }
 .pin[data-pin-mobile] > .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 

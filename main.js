@@ -130,7 +130,7 @@ const Engine = {
   init() {
     this.pins = $$(".pin").map(sec => ({
       sec, stepsDesk: +sec.dataset.steps || 0, steps: +sec.dataset.steps || 0, step: null, t: -9, top: 0,
-      els: [], onStep: null, onFrame: null
+      els: [], onStep: null, onFrame: null, stage: $(".stage", sec)
     }));
     addEventListener("resize", () => this.requestLayout());
     DESK.addEventListener?.("change", () => this.requestLayout());
@@ -147,7 +147,19 @@ const Engine = {
     this.pins.forEach(p => {
       p.pinned = this.isPinned(p.sec);
       p.steps = (!isDesk() && p.sec.dataset.stepsMobile !== undefined) ? +p.sec.dataset.stepsMobile : p.stepsDesk;
-      p.sec.style.height = p.pinned ? (vh + p.steps * L) + "px" : "";
+      p.coveredBy = null;
+    });
+    // cover transition (desktop/tablet): the next section slides over the still page
+    this.pins.forEach((p, i) => {
+      const prev = this.pins[i - 1];
+      p.covers = isDesk() && p.pinned && !!prev && prev.pinned && p.sec.previousElementSibling === prev.sec;
+      if (p.covers) prev.coveredBy = p;
+    });
+    this.pins.forEach(p => {
+      p.sec.style.height = p.pinned ? (vh + p.steps * L + (p.coveredBy ? vh : 0)) + "px" : "";
+      p.sec.style.marginTop = p.covers ? -vh + "px" : "";
+      p.sec.classList.remove("is-covering");
+      p.stage.style.setProperty("--veil", 0);
     });
     this.pins.forEach(p => {
       p.top = p.sec.getBoundingClientRect().top + scrollY; p.step = null;
@@ -187,6 +199,15 @@ const Engine = {
       const r = el.getBoundingClientRect();
       if (r.top < vh * 0.9 && r.bottom > 0) el.classList.add("is-on");
       else if (r.top > vh) el.classList.remove("is-on");
+    });
+
+    // cover transition: hide the sliding page's top strip until it arrives, dim the page underneath
+    this.pins.forEach(p => {
+      if (p.covers) p.sec.classList.toggle("is-covering", p.t < -0.001);
+      if (p.coveredBy) {
+        const v = clamp((vh - p.coveredBy.sec.getBoundingClientRect().top) / vh);
+        p.stage.style.setProperty("--veil", (v * 0.25).toFixed(3));
+      }
     });
 
     this.pins.forEach(p => p.onFrame && p.onFrame(p.t, time, p));
