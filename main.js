@@ -206,7 +206,7 @@ const Engine = {
       if (p.covers) p.sec.classList.toggle("is-covering", p.t < -0.001);
       if (p.coveredBy) {
         const v = clamp((vh - p.coveredBy.sec.getBoundingClientRect().top) / vh);
-        p.stage.style.setProperty("--veil", (v * 0.25).toFixed(3));
+        p.stage.style.setProperty("--veil", (v * (page === "main" ? 0.6 : 0.25)).toFixed(3));   // main: seashell veil, others: navy
       }
     });
 

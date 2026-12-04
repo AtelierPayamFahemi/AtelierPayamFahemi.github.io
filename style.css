@@ -324,6 +324,7 @@ body.hdr-nav .flyer-cta { opacity: 0; pointer-events: none; }
     content: ""; position: absolute; inset: var(--header-h) 0 0 0; z-index: 30;
     background: var(--navy); opacity: var(--veil, 0); pointer-events: none;
   }
+  body.page-main .pin > .stage::after { background: var(--seashell); }   /* main page: the old page fades away */
   /* the sliding page stops under the header: its top strip shows once it has arrived */
   .pin.is-covering > .stage { clip-path: inset(var(--header-h) 0 0 0); }
 }
