@@ -509,13 +509,12 @@ body.page-main { --page-bg: var(--seashell); }
 }
 .kp-embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--white); }
 .kp-card {
-  background: var(--white); border-radius: var(--radius);
-  padding: clamp(16px, 1.4vw, 24px); display: flex; flex-direction: column; gap: .9rem;
+  display: flex; flex-direction: column; justify-content: safe flex-end; gap: .9rem;
 }
 .kp-title { font-family: var(--font-head); font-weight: 400; font-size: var(--fs-2); line-height: 1; color: var(--navy); }
 .kp-tools { font-family: var(--font-head); font-size: var(--fs-3); color: var(--gray); margin-top: -.5rem; letter-spacing: .02em; }
 .kp-card p { font-size: var(--fs-4); }
-.kp-card .plus-link { margin-top: auto; padding-top: .6rem; }
+.kp-card .plus-link { padding-top: .6rem; }
 .kp-dots { display: none; gap: 8px; }
 .kp-dots button {
   width: 24px; height: 24px; border-radius: 50%; background: var(--gray); color: var(--white);
