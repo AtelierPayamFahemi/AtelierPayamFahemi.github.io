@@ -32,8 +32,9 @@ const SITE = {
   cv: "Source/MAIN_CV.pdf",
   location: "Milan (MI), Italy",
   email: "fahemipayam@gmail.com",
+  phone: ""
   linkedin: "https://www.linkedin.com/in/payamfahemi/",      
-  youtube: "www.youtube.com/@AtelierPayamFahemi",         
+  youtube: "https://www.youtube.com/@AtelierPayamFahemi",         
   copyright: "© 2026 Payam Fahemi Milan IT"
 };
 
