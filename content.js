@@ -124,8 +124,8 @@ const PROJECTS = [
     title: "PHOTOREALISTIC RENDER PIPELINE",
     tools: "REVIT-RENDER PHOTOSHOP-MARKUP CHATGPT",
     embed: "Source/KEYPROJECT_01.html",
-    challenge: "Write the challenge here.",
-    solution: "Write the solution here.",
+    challenge: "Raw Revit renders are accurate in geometry but flat and lifeless, while traditional photorealistic visualization requires heavy software, long render times and extensive post-production for every view.",
+    solution: "A three-step AI-assisted pipeline that keeps the BIM model as the single source of truth. A raw render is exported directly from Revit; in Photoshop, flat colour zones mark up the image as visual instructions for the AI - vegetation, landscape, paving and materials. The markup and a structured prompt are then given to ChatGPT, which generates the final photorealistic render while preserving the exact architecture, camera and proportions of the model.",
     workflow: [
       { title: "Step 1", text: "Describe the step.", image: "" },
       { title: "Step 2", text: "Describe the step.", image: "" },
