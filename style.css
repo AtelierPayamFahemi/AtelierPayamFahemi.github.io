@@ -501,10 +501,10 @@ body.page-main { --page-bg: var(--seashell); }
 .kp { display: grid; gap: 12px; background: var(--seashell); }
 .kp-embed {
   position: relative; aspect-ratio: 4 / 3; border-radius: var(--radius); overflow: hidden;
-  background-color: var(--white);
+  background-color: var(--navy);
   background-image:
-    linear-gradient(var(--seashell) 1px, transparent 1px),
-    linear-gradient(90deg, var(--seashell) 1px, transparent 1px);
+    linear-gradient(rgb(255 255 255 / .09) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / .09) 1px, transparent 1px);
   background-size: 14px 14px;
 }
 .kp-embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--white); }
@@ -516,13 +516,6 @@ body.page-main { --page-bg: var(--seashell); }
 .kp-card p { font-size: var(--fs-4); }
 .kp-card .plus-link { padding-top: .6rem; }
 .kp-dots { display: none; gap: 8px; }
-.kp-dots button {
-  width: 24px; height: 24px; border-radius: 50%; background: var(--gray); color: var(--white);
-  font-weight: 700; font-size: 15px; line-height: 24px; transition: background .4s, transform .4s var(--ease);
-}
-.kp-dots button::before { content: "+"; }
-.kp-dots button.is-on { background: var(--navy); box-shadow: 0 0 0 2px var(--seashell), 0 0 0 3.5px var(--navy); }
-.kp-dots button:hover { transform: scale(1.1); }
 
 @media (min-width: 900px) and (min-height: 560px) {
   .sec-projects .stage { padding: 0; }
@@ -605,12 +598,12 @@ body.page-certificates { --page-bg: var(--seashell); }
 .cert-rows div { display: flex; justify-content: space-between; gap: 1rem; padding: .55rem 0; border-top: 1px solid var(--navy); }
 .cert-rows div:last-child { border-bottom: 1px solid var(--navy); }
 .cert-dots { display: flex; gap: 8px; padding: 0 var(--pad); }
-.cert-dots button {
+.cert-dots button, .kp-dots button {
   width: 20px; height: 20px; border-radius: 50%; background: var(--gray); color: var(--white);
   font-weight: 700; font-size: 13px; line-height: 20px; transition: background .4s;
 }
-.cert-dots button::before { content: "+"; }
-.cert-dots button.is-on { background: var(--navy); }
+.cert-dots button::before, .kp-dots button::before { content: "+"; }
+.cert-dots button.is-on, .kp-dots button.is-on { background: var(--navy); }
 
 @media (min-width: 900px) and (min-height: 560px) {
   .sec-certs .stage { padding: 0; display: block; }
