@@ -531,7 +531,7 @@ function initContacts() {
   $(".ct-contacts").innerHTML = html`
     <li>${SITE.location}</li>
     <li><a href="mailto:${SITE.email}">${SITE.email}</a></li>
-    <li><a href="tel:${SITE.phone.replace(/\s/g, "")}">${SITE.phone}</a></li>
+    ${SITE.phone ? `<li><a href="tel:${SITE.phone.replace(/\s/g, "")}">${SITE.phone}</a></li>` : ""}
     <li><a ${linkAttrs(SITE.linkedin)}>LinkedIn${ICON.ne}</a></li>
     <li><a ${linkAttrs(SITE.youtube)}>YouTube${ICON.ne}</a></li>`;
   $(".ct-cta").innerHTML = `<a class="pill pill--navy" href="storyteller.html" target="_blank" rel="noopener">STORYTELLER</a><a class="btn-cv" href="${SITE.cv}" download>CV${ICON.se}</a>`;
