@@ -32,9 +32,8 @@ const SITE = {
   cv: "Source/MAIN_CV.pdf",
   location: "Milan (MI), Italy",
   email: "fahemipayam@gmail.com",
-  phone: "+39 388 3791802",
-  linkedin: "",          // ← paste your LinkedIn URL between the quotes
-  youtube: "",           // ← paste your YouTube URL between the quotes
+  linkedin: "https://www.linkedin.com/in/payamfahemi/",      
+  youtube: "www.youtube.com/@AtelierPayamFahemi",         
   copyright: "© 2026 Payam Fahemi Milan IT"
 };
 
