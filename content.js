@@ -201,7 +201,7 @@ const CERTIFICATES = [
 
    Chapter IV: "gallery" is the order of projects and quotations.
      project : name   year, firm, role, image, text (description)
-     size    : "L" | "M" | "S"     side : "left" | "right" | "center"
+     size    : "L" | "M" | "S" | "XS"     side : "left" | "right" | "center"
      more    : extra images shown with the description
      list    : skills list (listTitle above it)
      quote   : a quotation between the projects
@@ -401,7 +401,7 @@ const STORY = {
         { quote: "I developed and implemented <b>company-wide BIM standards</b>, templates, and workflows." },
         {
           project: "Dante St. Hotel", year: "2025", firm: "STARCHING", role: "Architect / BIM coordinator",
-          image: "storyteller/ch4-08-dante-st-hotel.jpg", size: "M", side: "left",
+          image: "storyteller/ch4-08-dante-st-hotel.jpg", size: "XS", side: "left",
           text: "Write the project description here."
         },
         {

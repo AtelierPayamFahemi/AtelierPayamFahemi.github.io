@@ -324,7 +324,7 @@ body.hdr-nav .flyer-cta { opacity: 0; pointer-events: none; }
     content: ""; position: absolute; inset: var(--header-h) 0 0 0; z-index: 30;
     background: var(--navy); opacity: var(--veil, 0); pointer-events: none;
   }
-  body.page-main .pin > .stage::after { background: var(--seashell); }   /* main page: the old page fades away */
+  body.page-main .pin > .stage::after, body.page-story .pin > .stage::after { background: var(--seashell); }   /* main page + Storyteller: the old page fades away */
   /* the sliding page stops under the header: its top strip shows once it has arrived */
   .pin.is-covering > .stage { clip-path: inset(var(--header-h) 0 0 0); }
 }
@@ -782,17 +782,17 @@ body.page-story { --page-bg: var(--white); }
    ===================================================================== */
 .chs-media { display: none; }
 .chs-media.is-open { display: block; }
-.chs-media-box { position: relative; aspect-ratio: 4 / 3; background: var(--navy); border-radius: var(--radius); overflow: hidden; }
-.chs-media-view > * { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: contain; background: var(--navy); }
+.chs-media-box { position: relative; aspect-ratio: 4 / 3; background: var(--white); border-radius: var(--radius); overflow: hidden; }
+.chs-media-view > * { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: contain; background: var(--white); }
 .chs-media-close {
-  position: absolute; top: 8px; right: 14px; z-index: 2; color: var(--white);
+  position: absolute; top: 8px; right: 14px; z-index: 2; color: var(--navy);
   font-family: var(--font-head); font-size: var(--fs-2); line-height: 1; transform: rotate(45deg); transition: transform .4s var(--ease);
 }
 .chs-media-close:hover { transform: rotate(135deg); }
 .chs-media-nav { display: flex; justify-content: flex-end; align-items: center; gap: 12px; height: 38px; color: var(--navy); }
-.chs-media-nav button { display: none; width: 26px; height: 22px; color: var(--navy); transition: transform .3s var(--ease); }
+.chs-media-nav button { display: inline-flex; width: 26px; height: 22px; color: var(--navy); transition: transform .3s var(--ease); }
 .chs-media-nav button svg { width: 100%; height: 100%; }
-.chs-media-nav.is-many button { display: inline-flex; }
+.chs-media-nav:not(.is-many) button { color: var(--gray); pointer-events: none; }
 .chs-prev:hover { transform: translateX(-3px); }
 .chs-next:hover { transform: translateX(3px); }
 .chs-media-count { color: var(--gray); }

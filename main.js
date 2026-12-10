@@ -206,7 +206,7 @@ const Engine = {
       if (p.covers) p.sec.classList.toggle("is-covering", p.t < -0.001);
       if (p.coveredBy) {
         const v = clamp((vh - p.coveredBy.sec.getBoundingClientRect().top) / vh);
-        p.stage.style.setProperty("--veil", (v * (page === "main" ? 0.6 : 0.25)).toFixed(3));   // main: seashell veil, others: navy
+        p.stage.style.setProperty("--veil", (v * (page === "main" || page === "story" ? 0.6 : 0.25)).toFixed(3));   // main + Storyteller: seashell veil, others: navy
       }
     });
 
@@ -833,7 +833,7 @@ const StMedia = {
     view.innerHTML = inner;
     const many = list.length > 1;
     $(".chs-media-nav", this.box).classList.toggle("is-many", many);
-    $(".chs-media-count", this.box).textContent = many ? `${this.idx + 1} / ${list.length}` : "";
+    $(".chs-media-count", this.box).textContent = list.length ? `${this.idx + 1} / ${list.length}` : "";
   },
   step(d) { if (!this.cur || this.cur.list.length < 2) return; this.idx = (this.idx + d + this.cur.list.length) % this.cur.list.length; this.show(); },
   close() {
@@ -871,7 +871,7 @@ function initStoryWork(c, ci) {
   const view = $(".chw-view", sec), track = $(".chw-track", sec), grid = $(".chw-grid", sec), list = $(".chw-list", sec);
   const items = $$(".chw-item", sec);
   const W = { CW: 1, VH: 1, H: 1, open: -1, off: 0, cur: 0, mode: "grid" };
-  const SIZE = { L: 0.5, M: 0.38, S: 0.27 };
+  const SIZE = { L: 0.5, M: 0.38, S: 0.27, XS: 0.19 };
 
   const gridLayout = () => {
     if (!isDesk()) {   // phones: one column, in the normal flow
@@ -883,7 +883,7 @@ function initStoryWork(c, ci) {
       const t = $(".chw-tile", it), im = $(".chw-img img", it);
       const ar = im && im.naturalWidth ? im.naturalHeight / im.naturalWidth : 0.62;
       t.style.width = w + "px"; $(".chw-img", it).style.height = w * ar + "px";
-      return { t, w, h: t.offsetHeight };
+      return { t, w, h: w * ar + $("figcaption", t).offsetHeight };   // target height, not the animating one
     };
     const put = (el, x, y) => { el.style.transform = `translate(${x}px, ${y}px)`; };
     // rows: a "left" followed by a "right" make one row; quotes and others are single rows
