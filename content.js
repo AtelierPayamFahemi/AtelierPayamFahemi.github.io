@@ -18,8 +18,7 @@
      3. SOLUTIONS   – the 4 solutions (Main page)
      4. PROJECTS    – key projects (Main page + project page)
      5. CERTIFICATES
-     6. STORY       – storyteller chapters
-     7. CARDS       – pop-up cards opened by "+ ..." links
+     6. STORY       – storyteller chapters (texts, images, media)
    ===================================================================== */
 
 
@@ -179,23 +178,33 @@ const CERTIFICATES = [
 /* =====================================================================
    6. STORY  (Storyteller page)
    ---------------------------------------------------------------------
-   Each chapter has "moments" that appear one by one while scrolling,
-   connected by the dashed thread.
+   Chapters I–III: the icons first appear scattered on the page.
+   Scrolling (or clicking an icon) brings each item to the left with
+   its text; the other icons line up on the right.
 
-   Moment fields (all optional):
-     year     : "2009"
-     heading  : first line (bold allowed)
-     title    : larger title line
-     text     : description
-     image    : file name in /Source
-     shape    : "circle" (image in a white circle) | "photo" | "plain"
-                | "geometry" (drawn circle, no image)
-     check    : true  → shows the green checkmark
-     grade    : file name of the grade image (e.g. "STORYTELLER_Grade108")
-     logos    : [{ image: "...", text: "..." }]
-     links    : [{ label: "+ See thesis", card: "card-id" }]  → opens a card (section 7)
-     goto     : { label: "+ Go to Chapter II", chapter: 1 }   → jumps (0 = Chapter I)
-     note     : small text above the timeline line (Chapter IV only)
+   Item fields (all optional except icon or label):
+     icon    : image in /Source, e.g. "storyteller/ch1-palette.png"
+     label   : a word instead of an icon, e.g. "Geometry!"
+     at      : [x, y] where it floats at first (% of the page width / height)
+     size    : icon width (default 6 = 6% of the page width)
+     motion  : "bounce" | "tilt" | "toss" | "float" | "spin" | "pulse" | "draw"
+     year, title, heading, text, small : the texts (bold allowed with <b>)
+     grade   : { score: "108", of: "110" }
+     lines   : ["line", "line"]            → simple list
+     checks  : [{ title, text, see }]      → list with green checkmarks
+     link    : { label: "↗", url: "https://..." }
+     see     : { label: "+ See thesis", media: [ ... ] }
+               media = images (.jpg/.png), web pages (.html), videos (.mp4)
+               or YouTube links. The navy box opens ONLY when clicked.
+               A media entry can also be { src: "...", title: "...", text: "..." }
+               → the title/text replace the item's title/text while shown.
+
+   Chapter IV: "gallery" is the order of projects and quotations.
+     project : name   year, firm, role, image, text (description)
+     size    : "L" | "M" | "S"     side : "left" | "right" | "center"
+     more    : extra images shown with the description
+     list    : skills list (listTitle above it)
+     quote   : a quotation between the projects
    ===================================================================== */
 const STORY = {
   intro: {
@@ -208,215 +217,202 @@ const STORY = {
     {
       title: "LIFE BACK HOME",
       roman: "I",
-      layout: "right",
-      skyline: "STORYTELLER_SkylineTehran",
-      moments: [
+      subtitle: "Roots are the facts that shaped my decisions and mindset.",
+      items: [
         {
-          heading: "It all began with a passion for <b>drawing</b> &amp; <b>painting</b>.",
-          image: "STORYTELLER_ColorPallet", shape: "plain",
+          icon: "storyteller/ch1-palette.png", at: [33, 52], size: 6, motion: "tilt",
+          heading: "It all began with a passion for <b>drawing &amp; painting</b>.",
           text: "Discovered my passion for drawing by my loving parents, I started from the early age to learn how to draw and paint.",
-          links: [{ label: "+ See some of my paintings", card: "paintings" }]
+          see: { label: "+ See some of my paintings", media: [] }
         },
         {
-          shape: "geometry",
+          label: "Geometry!", at: [47, 22], motion: "geometry",
           heading: "<b>Geometry!</b>",
-          text: "I loved it always.<br><br>Combined with passion to drawing led me to choose <b>Architecture</b> at the university."
+          text: "I loved it always.<br>Combined with passion to drawing led me to choose <b>Architecture</b> at the university."
         },
         {
-          image: "STORYTELLER_Basketball", shape: "plain",
+          icon: "storyteller/ch1-basketball.jpg", at: [56, 74], size: 4.4, motion: "bounce",
           heading: "<b>Basketball</b> is my favourite sport to play.",
-          text: "I still play basketball at my free time and I was point guard at the university team in <b>Isfahan</b>.",
-          links: [{ label: "+ See more here", card: "basketball" }]
+          text: "I still play basketball at my free time and I was point guard at the university team in <b>Isfahan</b>."
         },
         {
-          title: "Architecture.",
-          heading: "I started studying it in <b>Isfahan</b>;<br>A city with enriched Persian architecture",
-          image: "STORYTELLER_ArchitectureSketch", shape: "photo",
-          after: "The discipline that taught me to see the world differently, pay closer attention to details, and recognise the stories behind the spaces we inhabit."
-        },
-        {
-          image: "STORYTELLER_GraduationCap", shape: "circle",
+          icon: "storyteller/ch1-graduation-cap.jpg", at: [66, 18], size: 7, motion: "toss",
           year: "2009",
           title: "Bachelor’s Degree<br>Architecture",
           text: "I graduated from Azad University of Isfahan, earning an honours distinction in my third year.",
-          links: [{ label: "+ See thesis", card: "thesis-bachelor" }]
-        },
-        {
-          text: "I decided to study abroad.",
-          goto: { label: "+ Go to Chapter II", chapter: 1 }
+          see: { label: "+ See thesis", media: [] }
         }
-      ]
+      ],
+      end: { text: "I decided to study abroad.", goto: "+ Go to Chapter II" }
     },
 
     /* ---------- CHAPTER II ---------- */
     {
       title: "IMMIGRATION",
       roman: "II",
-      layout: "left",
-      skyline: "STORYTELLER_PisaTower",
-      plane: "STORYTELLER_PlaneWhite",
-      moments: [
+      subtitle: "Immigration was the turning point of my life.",
+      items: [
         {
-          heading: "<b>Study Architecture in Italia</b>"
+          icon: "storyteller/ch2-italian-book.jpg", at: [41, 22], size: 13, motion: "float",
+          title: "Italian Language.",
+          heading: "First step!",
+          text: "To obtain a visa and secure university admission, I had to pass the Italian language examination at the Italian Embassy."
         },
         {
-          heading: "<b>Italian Language.</b>",
-          text: "First step to start",
-          image: "STORYTELLER_ItalianBook", shape: "photo",
-          after: "To obtain a visa and secure university admission, I had to pass the Italian language examination at the Italian Embassy.",
-          check: true
-        },
-        {
-          heading: "<b>Military service.</b>",
-          text: "Second step",
-          image: "STORYTELLER_Soldier", shape: "circle",
-          after: "I had to complete a major commitment:<br>nearly two years of mandatory military service.",
-          year: "2012",
-          title: "Finished it!"
-        },
-        {
-          text: "First landing, Parma.",
-          goto: { label: "+ Go to Chapter III", chapter: 2 }
+          icon: "storyteller/ch2-military-service.png", at: [64, 56], size: 10, motion: "float", round: true,
+          title: "Military service.",
+          heading: "Second step!",
+          text: "I had to complete a major commitment:<br>nearly two years of mandatory military service."
         }
-      ]
+      ],
+      end: { text: "First landing, Parma.", goto: "+ Go to Chapter III" }
     },
 
     /* ---------- CHAPTER III ---------- */
     {
       title: "STUDY ABROAD",
       roman: "III",
-      layout: "bottom",
-      skyline: "STORYTELLER_SkylineParma",
-      moments: [
+      subtitle: "Studying abroad …",
+      items: [
         {
-          image: "STORYTELLER_SealParma", shape: "circle",
-          year: "2012",
-          heading: "I started studying <b>Architecture</b>,",
-          title: "University of Parma",
-          links: [{ label: "+ See selected projects", card: "parma-projects" }]
+          icon: "storyteller/ch3-unipr.png", at: [19, 34], size: 5.6, motion: "spin",
+          year: "2017",
+          title: "Master’s Degree",
+          text: "I graduated from <b>University of Parma</b>.",
+          small: "University of Parma, Department of<br>Civil Engineering &amp; Architecture",
+          grade: { score: "108", of: "110" },
+          see: { label: "+ See thesis", media: [] }
         },
         {
+          label: "University projects!", at: [51, 18], motion: "draw",
+          title: "Project No.1",
+          text: "Description",
+          see: {
+            label: "+ See the projects",
+            media: [
+              { src: "storyteller/ch3-uni-project-01-1.jpg", title: "Project No.1", text: "Description" },
+              { src: "storyteller/ch3-uni-project-01-2.jpg", title: "Project No.1", text: "Description" },
+              { src: "storyteller/ch3-uni-project-01-3.jpg", title: "Project No.1", text: "Description" },
+              { src: "storyteller/ch3-uni-project-01-4.jpg", title: "Project No.1", text: "Description" },
+              { src: "storyteller/ch3-uni-project-01-5.jpg", title: "Project No.1", text: "Description" },
+              { src: "storyteller/ch3-uni-project-02-1.jpg", title: "Project No.2", text: "Description" },
+              { src: "storyteller/ch3-uni-project-02-2.jpg", title: "Project No.2", text: "Description" },
+              { src: "storyteller/ch3-uni-project-02-3.jpg", title: "Project No.2", text: "Description" },
+              { src: "storyteller/ch3-uni-project-03-1.jpg", title: "Project No.3", text: "Description" },
+              { src: "storyteller/ch3-uni-project-03-2.jpg", title: "Project No.3", text: "Description" }
+            ]
+          }
+        },
+        {
+          icon: "storyteller/ch3-adesign.png", at: [33, 76], size: 3.2, motion: "float",
           year: "2016",
-          image: "STORYTELLER_ADesignAward", shape: "plain",
           title: "Bronze winner",
           text: "Awarded in architecture, building and structure design category for the project “Sunshade-deck canopy”.",
-          links: [{ label: "+ See the project", card: "sunshade" }]
+          see: { label: "+ See the project", media: [] }
         },
         {
-          text: "I had part time jobs as architect and,<br>artistic carpet restoration",
-          logos: [
-            { image: "STORYTELLER_LogoGiandebiaggi", text: "Giandebiaggi Architettura | Parma" },
-            { image: "STORYTELLER_LogoIntergros",    text: "Intergros Tappeti | Parma" }
+          icon: "storyteller/ch3-intergros.jpg", at: [66, 74], size: 2.6, motion: "float",
+          text: "I had part time jobs as architect and, artistic carpet restoration",
+          lines: ["Giandebiaggi Architettura | Parma", "Intergros Tappeti | Parma"]
+        },
+        {
+          label: "Workshops!", at: [59, 50], motion: "draw",
+          heading: "<b>Workshops!</b>",
+          checks: [
+            { title: "2018 – FLORENCE – WORKSHOP", text: "Design visual identities and narratives in architecture",
+              see: { label: "+ See more info", media: [] } },
+            { title: "2026 – COPENHAGEN – Workshop Henning Larsen at Ramboll’s", text: "AI for architects",
+              see: { label: "+ See more info", media: [] } }
           ]
         },
         {
-          image: "STORYTELLER_GraduationCap", shape: "circle",
-          grade: "STORYTELLER_Grade108",
-          year: "2017",
-          title: "Master’s Degree",
-          text: "I graduated from University of Parma.<br>University of Parma, Department of Civil Engineering &amp; Architecture",
-          links: [{ label: "+ See thesis", card: "thesis-master" }]
-        },
-        {
-          image: "STORYTELLER_ReadingIcon", shape: "plain",
-          text: "I kept studying &amp; exploring"
-        },
-        {
-          heading: "<b>2018 – FLORENCE – WORKSHOP</b>",
-          text: "Design visual identities and narratives in architecture",
-          check: true,
-          links: [{ label: "+ See more info", card: "florence" }]
-        },
-        {
-          heading: "<b>2023 – APF YOUTUBE</b>",
-          text: "I launched my personal YouTube channel",
-          check: true,
-          links: [{ label: "+ Link", card: "youtube" }]
-        },
-        {
-          heading: "<b>2026 – COPENHAGEN – Workshop Henning Larsen at Ramboll’s</b>",
-          text: "AI for architects",
-          check: true,
-          links: [{ label: "+ See more info", card: "copenhagen" }]
-        },
-        {
-          image: "STORYTELLER_SealPolimi", shape: "circle",
-          year: "2018",
-          heading: "I started postgraduate master <b>BIM MANAGEMENT</b>,",
-          title: "Polytechnic University of Milan",
-          text: "<i>Scuola di Fratelli Pesenti</i>",
-          links: [{ label: "+ See thesis", card: "thesis-bim" }]
-        },
-        {
-          text: "Before graduation I started my career<br>as a <b>BIM Specialist</b>.",
-          goto: { label: "+ Go to Chapter IV", chapter: 3 }
-        },
-        {
-          image: "STORYTELLER_GraduationCap", shape: "circle",
-          grade: "STORYTELLER_Grade110",
+          icon: "storyteller/ch3-politecnico.png", at: [76, 40], size: 5.6, motion: "spin",
           year: "2020",
-          heading: "I graduated",
-          links: [{ label: "+ See thesis", card: "thesis-bim" }]
+          title: "Postgraduate<br>Master’s Degree",
+          text: "<b>Polytechnic University of Milan.</b>",
+          small: "<i>Scuola di Fratelli Pesenti</i>",
+          grade: { score: "110", of: "110" },
+          see: { label: "+ See thesis", media: [] }
+        },
+        {
+          icon: "storyteller/ch3-youtube.png", at: [41, 46], size: 3.4, motion: "pulse",
+          text: "I started my Youtube channel, <b>AtelierPayamFahemi</b>",
+          see: { label: "+ See more info", media: [] },
+          link: { label: "↗", url: "https://www.youtube.com/@AtelierPayamFahemi" }
         }
-      ]
+      ],
+      end: { text: "Before graduation I started my career as a <b>BIM Specialist</b>.", goto: "+ Go to Chapter IV" }
     },
 
     /* ---------- CHAPTER IV ---------- */
     {
       title: "PROFESSIONAL WORK",
       roman: "IV",
-      layout: "frame",
-      skyline: "STORYTELLER_SkylineMilan",
-      moments: [
+      subtitle: "A career told through projects, challenges and the decisions that shaped my way of working.",
+      type: "work",
+      gallery: [
         {
-          image: "STORYTELLER_LogoATI",
-          title: "Jan 2020 - Dec 2022",
-          heading: "<b>BIM Specialist</b>",
-          links: [
-            { label: "+ More information", card: "ati-1-info" },
-            { label: "+ See the project that I worked on", card: "ati-1-project" }
+          project: "United Nations Office at Geneva", year: "2020", firm: "ATIProject", role: "Architect / BIM specialist",
+          image: "storyteller/ch4-01-unog.jpg", size: "L", side: "left",
+          text: "What began during my second-level Master’s degree in BIM Management became one of the most transformative experiences of my professional journey. As a BIM Specialist working on the renovation of the United Nations Office at Geneva (UNOG), I was introduced to the complexity of heritage projects, large-scale coordination, and the real connection between BIM and construction.",
+          listTitle: "Skills acquired &amp; tools:",
+          list: [
+            "Developed BIM models and coordinated architectural deliverables",
+            "Managed large-scale Revit models and architecture remodeling based on point cloud",
+            "Worked with Recap files and point cloud",
+            "Oversaw technical documentation from detail design to execution",
+            "Supported IFC exports and structured information delivery",
+            "Supported workflows using Dynamo"
           ]
         },
         {
-          image: "STORYTELLER_LogoATI",
-          title: "Dec 2022 - Sep 2024",
-          heading: "<b>BIM Coordinator</b>",
-          links: [
-            { label: "+ More information", card: "ati-2-info" },
-            { label: "+ See the project that I worked on", card: "ati-2-project" }
-          ]
+          project: "Scialoia School Campus", year: "2022", firm: "ATIProject", role: "Architect / BIM specialist",
+          image: "storyteller/ch4-02-scialoia-school.jpg", size: "M", side: "right",
+          text: "Write the project description here."
+        },
+        { quote: "Joining the dynamic environment of <b>ATIProject</b> was a turning point in my career." },
+        {
+          project: "United Nations Office at Geneva – Conference Hall", year: "2023", firm: "ATIProject", role: "Architect / BIM specialist",
+          image: "storyteller/ch4-03-unog-conference-hall.jpg", size: "M", side: "left",
+          more: ["storyteller/ch4-03-unog-site-visit.jpg"],
+          text: "Write the project description here."
         },
         {
-          image: "STORYTELLER_LogoCEAS",
-          note: "After <b>4 years</b> and <b>9 months</b> my<br>journey at ATIProject ended.",
-          title: "Sep 2024 - May 2025",
-          heading: "<b>BIM Coordinator</b>",
-          links: [
-            { label: "+ More information", card: "ceas-info" },
-            { label: "+ See the project that I worked on", card: "ceas-project" }
-          ]
+          project: "Stamira Residential Complex", year: "2024", firm: "ATIProject", role: "Architect / BIM coordinator",
+          image: "storyteller/ch4-04-stamira-residential.jpg", size: "L", side: "center",
+          text: "Write the project description here."
+        },
+        { quote: "I was entrusted with the role of <b>BIM Coordinator</b> for this important <b>hospital project in Vercelli</b>, a significant milestone in my professional development." },
+        {
+          project: "Vercelli Hospital", year: "2025", firm: "ATIProject", role: "Architect / BIM coordinator",
+          image: "storyteller/ch4-05-vercelli-hospital.jpg", size: "L", side: "right",
+          text: "Write the project description here."
         },
         {
-          image: "STORYTELLER_LogoStarching",
-          title: "May 2025 - Oct 2025",
-          heading: "<b>BIM Coordinator</b>",
-          links: [
-            { label: "+ More information", card: "starching-info" },
-            { label: "+ See the project that I worked on", card: "starching-project" }
-          ]
+          project: "Richard Tower", year: "2025", firm: "CEAS", role: "Architect / BIM coordinator",
+          image: "storyteller/ch4-06-richard-tower.jpg", size: "S", side: "left",
+          text: "Write the project description here."
         },
         {
-          image: "STORYTELLER_LogoLPartners",
-          title: "Oct 2025 - Ongoing",
-          heading: "<b>BIM Coordinator | CDE Manager | BIM &amp; Digital Information Manager</b>",
-          links: [
-            { label: "+ More information", card: "lpartners-info" },
-            { label: "+ See the project that I worked on", card: "lpartners-project" }
-          ]
+          project: "Ivory Office", year: "2025", firm: "CEAS", role: "Architect / BIM coordinator",
+          image: "storyteller/ch4-07-ivory-office.jpg", size: "M", side: "right",
+          text: "Write the project description here."
+        },
+        { quote: "I developed and implemented <b>company-wide BIM standards</b>, templates, and workflows." },
+        {
+          project: "Dante St. Hotel", year: "2025", firm: "STARCHING", role: "Architect / BIM coordinator",
+          image: "storyteller/ch4-08-dante-st-hotel.jpg", size: "M", side: "left",
+          text: "Write the project description here."
         },
         {
-          text: "Want to see what I’m working on today?!",
-          goto: { label: "+ Go to Chapter V", chapter: 4 }
+          project: "Avezzano Hospital", year: "2025", firm: "L+Partners", role: "Architect / BIM coordinator",
+          image: "storyteller/ch4-09-avezzano-hospital.jpg", size: "L", side: "center",
+          text: "Write the project description here."
+        },
+        {
+          project: "Geneva Hospital", year: "2026", firm: "L+Partners", role: "Architect / BIM and Digital Information Manager",
+          image: "storyteller/ch4-10-geneva-hospital.jpg", size: "M", side: "right",
+          text: "Write the project description here."
         }
       ]
     },
@@ -425,77 +421,11 @@ const STORY = {
     {
       title: "TODAY",
       roman: "V",
-      layout: "today",
-      today: {
-        lead: "Today I work at <b>L+Partners</b> — Healthcare Building Design.",
-        role: "BIM Coordinator | CDE Manager | BIM &amp; Digital Information Manager",
-        focusTitle: "What I’m working on",
-        focus: [
-          { label: "+ CDE management &amp; information requirements", card: "today-1" },
-          { label: "+ BIM automation with Dynamo, pyRevit &amp; Python", card: "today-2" },
-          { label: "+ AI-assisted design &amp; visualization", card: "today-3" }
-        ],
-        closing: "The journey continues."
-      }
+      type: "today",
+      lead: "Today I work at <b>L+Partners</b>",
+      sub: "<b>Healthcare Building Design</b>",
+      big: "I am working on <b>BIM automation</b> &amp;<br><b>AI – Assisted workflows</b>",
+      closing: "THE JOURNEY CONTINUES"
     }
   ]
-};
-
-
-/* =====================================================================
-   7. CARDS  (pop-up cards for every "+ ..." link)
-   ---------------------------------------------------------------------
-   A card can have images, text, or both.
-     title   : card title
-     caption : text on the image, e.g. "01 | UNOG<br>2020"
-     images  : ["STORYTELLER_xxx", "STORYTELLER_yyy"]  → gallery with dots
-     text    : paragraph (justified)
-     list    : ["line", "line"]  → list with | marks
-     listTitle : title above the list
-     link    : { label: "Open", url: "https://..." }  → button
-   The id (e.g. "paintings") must match the "card" of the link.
-   ===================================================================== */
-const CARDS = {
-  "paintings":        { title: "My paintings", images: [], text: "" },
-  "basketball":       { title: "Basketball", images: [], text: "" },
-  "thesis-bachelor":  { title: "Bachelor’s thesis", images: [], text: "" },
-  "parma-projects":   { title: "Selected projects", images: [], text: "" },
-  "sunshade":         { title: "Sunshade-deck canopy", images: [], text: "" },
-  "thesis-master":    { title: "Master’s thesis", images: [], text: "" },
-  "florence":         { title: "2018 – Florence – Workshop", images: [], text: "" },
-  "youtube":          { title: "APF YouTube", images: [], text: "", link: { label: "Open the channel", url: "" } },
-  "copenhagen":       { title: "2026 – Copenhagen – Workshop", images: [], text: "" },
-  "thesis-bim":       { title: "BIM Management thesis", images: [], text: "" },
-
-  "ati-1-info": {
-    title: "",
-    images: [],
-    text: "What began during my second-level Master’s degree in BIM Management became one of the most transformative experiences of my professional journey. As a BIM Specialist working on the renovation of the United Nations Office at Geneva (UNOG), I was introduced to the complexity of heritage projects, large-scale coordination, and the real connection between BIM and construction. Joining the dynamic environment of ATIProject was a turning point in my career. Surrounded by talented young professionals, I experienced a culture of collaboration, innovation, and digital thinking that deeply shaped my professional mindset."
-  },
-  "ati-1-project": {
-    title: "",
-    caption: "01 | UNOG<br>2020",
-    images: ["STORYTELLER_ATI_Project01"],
-    listTitle: "Skills acquired &amp; tools:",
-    list: [
-      "Developed BIM models and coordinated architectural deliverables",
-      "Managed large-scale Revit models and architecture remodeling based on point cloud",
-      "Worked with Recap files and point cloud",
-      "Oversaw technical documentation from detail design to execution",
-      "Supported IFC exports and structured information delivery",
-      "Supported workflows using Dynamo"
-    ]
-  },
-  "ati-2-info":        { title: "", images: [], text: "" },
-  "ati-2-project":     { title: "", caption: "", images: [], listTitle: "Skills acquired &amp; tools:", list: [] },
-  "ceas-info":         { title: "", images: [], text: "" },
-  "ceas-project":      { title: "", caption: "", images: [], listTitle: "Skills acquired &amp; tools:", list: [] },
-  "starching-info":    { title: "", images: [], text: "" },
-  "starching-project": { title: "", caption: "", images: [], listTitle: "Skills acquired &amp; tools:", list: [] },
-  "lpartners-info":    { title: "", images: [], text: "" },
-  "lpartners-project": { title: "", caption: "", images: [], listTitle: "Skills acquired &amp; tools:", list: [] },
-
-  "today-1": { title: "CDE management", images: [], text: "" },
-  "today-2": { title: "BIM automation", images: [], text: "" },
-  "today-3": { title: "AI-assisted design", images: [], text: "" }
 };

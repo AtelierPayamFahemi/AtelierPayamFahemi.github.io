@@ -585,71 +585,131 @@ function initCertificates() {
 
 /* =====================================================================
    30  STORYTELLER PAGE
+   ---------------------------------------------------------------------
+   30.1  build: intro, chapter list, chapters, chapter bar
+   30.2  chapters I–III: scattered icons → focus (left) + rail (right)
+   30.3  media box (opens only on "+ See …")
+   30.4  chapter IV: gallery (grid / list) with descriptions
+   30.5  chapter bar, jumps, chapter list
    ===================================================================== */
-/* window shapes in % of the scene (x, y). "edge" = the line that is drawn,
-   the navy area = edge + bottom corners. "box" = where moments live. */
-const SHAPES = {
-  desk: {
-    right:  { edge: [[0, 87.4], [33.6, 87.4], [33.6, 4.7], [100, 4.7]],   box: [33.6, 4.7, 100, 87.4], axis: "y" },
-    left:   { edge: [[0, 24.6], [72, 24.6], [72, 90.6], [100, 90.6]],     box: [0, 24.6, 72, 100],     axis: "y" },
-    bottom: { edge: [[0, 25.7], [71.5, 25.7], [71.5, 7.6], [100, 7.6]],   box: [0, 25.7, 100, 100],    axis: "y" },
-    frame:  { edge: [[0, 91], [97, 91], [97, 17.4], [100, 17.4]],         box: [0, 0, 97, 80],         axis: "x" },
-    today:  { edge: [[0, 0], [100, 0]],                                   box: [0, 0, 100, 100],       axis: "none" }
-  },
-  mob: {
-    right:  { edge: [[0, 29], [100, 29]], box: [0, 29, 100, 100], axis: "y" },
-    left:   { edge: [[0, 29], [100, 29]], box: [0, 29, 100, 100], axis: "y" },
-    bottom: { edge: [[0, 29], [100, 29]], box: [0, 29, 100, 100], axis: "y" },
-    frame:  { edge: [[0, 94], [96, 94], [96, 36], [100, 36]], box: [0, 0, 96, 90], axis: "x" },
-    today:  { edge: [[0, 0], [100, 0]], box: [0, 0, 100, 100], axis: "none" }
-  }
-};
 const ROMAN = ["I", "II", "III", "IV", "V"];
+const ST = { media: [], chapters: [] };            // runtime registry
+const mediaSrc = s => /^(https?:|Source\/)/.test(s) ? s : "Source/" + s;
+const mediaKind = s => /youtu\.?be/i.test(s) ? "youtube" : /\.html?([?#]|$)/i.test(s) ? "html"
+  : /\.(mp4|webm|mov)([?#]|$)/i.test(s) ? "video" : "image";
+const ytEmbed = u => { const m = u.match(/(?:v=|youtu\.be\/|embed\/)([\w-]{6,})/); return m ? `https://www.youtube.com/embed/${m[1]}` : u; };
+const seeBtn = (see, ci, k) => {
+  if (!see) return "";
+  ST.media.push({ ci, k, list: (see.media || []).map(m => typeof m === "string" ? { src: m } : m) });
+  return plusLink(see.label, `data-see="${ST.media.length - 1}"`);
+};
 
-function momentHTML(m, chapter) {
-  const P = {
-    note:    m.note ? `<p class="mo-note">${m.note}</p>` : "",
-    year:    m.year ? `<p class="mo-year">${m.year}</p>` : "",
-    title:   m.title ? `<p class="mo-title">${m.title}</p>` : "",
-    heading: m.heading ? `<p class="mo-heading">${m.heading}</p>` : "",
-    text:    m.text ? `<p class="mo-text">${m.text}</p>` : "",
-    after:   m.after ? `<p class="mo-after">${m.after}</p>` : "",
-    check:   m.check ? img("STORYTELLER_Checkmark", "mo-check", "done") : "",
-    links:   (m.links && m.links.length) || m.goto ? `<div class="mo-links">${
-               (m.links || []).map(l => plusLink(l.label, `data-card="${l.card}"`)).join("")}${
-               m.goto ? plusLink(m.goto.label, `data-goto="${m.goto.chapter}"`, "mo-goto") : ""}</div>` : ""
-  };
-  let media = "";
-  if (m.shape === "geometry") {
-    media = `<div class="mo-media mo-geometry"><svg viewBox="-52 -52 104 104"><circle class="g-shape" r="48" pathLength="1"/><polygon class="g-shape g-inner" points="0,-48 41.6,24 -41.6,24" pathLength="1"/></svg></div>`;
-  } else if (m.image && chapter.layout !== "frame") {
-    const pic = m.shape === "circle" ? `<div class="disc">${img(m.image)}</div>` : img(m.image);
-    const grade = m.grade ? `<div class="mo-grade">${img(m.grade, "", "grade")}${img("STORYTELLER_GradeIcon")}</div>` : "";
-    media = `<div class="mo-media">${pic}${grade}</div>`;
+/* ---------- 30.1 BUILD ---------- */
+function stItemText(it, ci, k) {
+  return html`
+    ${it.year ? `<p class="st-year">${it.year}</p>` : ""}
+    ${it.title ? `<p class="st-title" data-mt>${it.title}</p>` : ""}
+    ${it.heading ? `<p class="st-heading">${it.heading}</p>` : ""}
+    ${it.text ? `<p class="st-text" data-mx>${it.text}</p>` : ""}
+    ${it.small ? `<p class="st-small">${it.small}</p>` : ""}
+    ${it.lines ? `<ul class="st-lines">${it.lines.map(l => `<li>${l}</li>`).join("")}</ul>` : ""}
+    ${it.checks ? `<ul class="st-checks">${it.checks.map(c => html`
+      <li>${img("storyteller/ch3-checkmark.png", "st-check", "done")}
+        <div><p><b>${c.title}</b></p><p>${c.text || ""}</p>${seeBtn(c.see, ci, k)}</div></li>`).join("")}</ul>` : ""}
+    ${it.grade ? `<p class="st-grade"><b>${it.grade.score}</b>/${it.grade.of}${img("storyteller/ch3-grade-icon.png", "", "")}</p>` : ""}
+    ${it.see ? seeBtn(it.see, ci, k) : ""}
+    ${it.link ? `<a class="st-ext" ${linkAttrs(it.link.url)} aria-label="Open">${ICON.ne}</a>` : ""}`;
+}
+function stIcon(it) {
+  if (it.label) {
+    const geo = it.motion === "geometry"
+      ? `<svg class="st-geo" viewBox="-50 -50 100 100" aria-hidden="true"><circle r="46" pathLength="1"/><polygon points="0,-46 39.8,23 -39.8,23" pathLength="1"/></svg>` : "";
+    return `<span class="st-ico-in st-label">${geo}<span>${it.label}</span></span>`;
   }
-  let order, shape = m.shape || "text";
-  if (chapter.layout === "frame") {
-    const logo = m.image ? `<div class="mo-logo-box">${img(m.image)}</div>` : "";
-    order = [P.note, logo, P.title, P.heading, P.text, P.links];
-  } else if (!media) order = [P.year, P.title, P.heading, P.text, P.after, P.check, P.links];
-  else if (shape === "photo") order = [P.title, P.heading, P.text, media, P.after, P.check, P.links];
-  else if (shape === "circle" && m.after) order = [P.heading, P.text, media, P.after,
-    m.year ? `<p class="mo-year">${m.year}&nbsp;&nbsp;<b>${m.title || ""}</b></p>` : P.title, P.links];
-  else if (shape === "circle") order = [media, P.year, P.heading, P.title, P.text, P.after, P.links];
-  else if (shape === "plain" && m.year) order = [P.year, media, P.title, P.text, P.links];
-  else if (shape === "geometry") order = [media, P.heading, P.text, P.links];
-  else order = [P.heading, media, P.text, P.after, P.links];
-  const tick = m.check && !media && chapter.layout !== "frame";
-  if (tick) order = [P.check, ...order.filter(x => x !== P.check)];
-  const logos = m.logos ? `<div class="mo-logos">${m.logos.map(l => `<div>${img(l.image)}<span>${l.text}</span></div>`).join("")}</div>` : "";
-  return `<div class="mo mo--${media ? shape : "text"}${tick ? " mo--tick" : ""}">${order.join("")}${logos}</div>`;
+  return `<span class="st-ico-in${it.round ? " st-round" : ""}">${img(it.icon, "", "")}</span>`;
+}
+function stChapterHTML(c, ci) {
+  if (c.type === "today") return html`
+    <section class="pin chs chs--today" id="chapter-${ci + 1}" data-steps="3" data-ch="${ci}">
+      <div class="stage">
+        <div class="st-today">
+          <div class="rv" data-step="1"><p>${c.lead}</p><p>${c.sub}</p></div>
+          <p class="st-today-big rv" data-step="2">${c.big}</p>
+          <div class="rv" data-step="3"><p class="st-today-close">${c.closing}</p>
+            <div class="st-today-row">
+              <a class="btn-cv" href="${SITE.cv}" download>CV${ICON.se}</a>
+              <a class="pill pill--navy" href="index.html#key-projects">KEY PROJECTS</a>
+              <a class="pill pill--navy" href="index.html#contacts">CONTACTS</a>
+            </div></div>
+        </div>
+      </div>
+    </section>`;
+
+  if (c.type === "work") {
+    let n = 0;
+    const items = c.gallery.map((g, gi) => {
+      if (g.quote) return `<div class="chw-item chw-item--quote" data-g="${gi}"><p class="chw-quote">${g.quote}</p></div>`;
+      n++;
+      return html`
+        <div class="chw-item" data-g="${gi}" data-n="${n}">
+          <figure class="chw-tile">
+            <div class="chw-img">${img(g.image, "", g.project)}</div>
+            <figcaption>
+              <p class="chw-name">${g.project} ${g.year}</p>
+              <p class="chw-firm">${g.firm}</p>
+              <button class="chw-arrow" aria-label="Show the description" aria-expanded="false">${ICON.ne}</button>
+            </figcaption>
+          </figure>
+          <div class="chw-desc">
+            <p class="chw-role"><b>${g.role || ""}</b></p>
+            ${g.text ? `<p>${g.text}</p>` : ""}
+            ${g.list && g.list.length ? `<p class="chw-lt"><b>${g.listTitle || ""}</b></p><ul>${g.list.map(l => `<li>${l}</li>`).join("")}</ul>` : ""}
+            ${g.more && g.more.length ? `<div class="chw-more">${g.more.map(m => img(m, "", g.project)).join("")}</div>` : ""}
+          </div>
+        </div>`;
+    }).join("");
+    const rows = c.gallery.filter(g => !g.quote).map((g, k) => html`
+      <button class="chw-row" data-n="${k + 1}"><span>${String(k + 1).padStart(2, "0")}</span><span>${g.project}</span><span>${g.year}</span><span>${g.firm}</span><span>${g.role}</span></button>`).join("");
+    return html`
+      <section class="pin chs chs--work" id="chapter-${ci + 1}" data-steps="1" data-ch="${ci}">
+        <div class="stage">
+          <div class="chs-top"><p class="chs-sub">${c.subtitle || ""}</p><button class="chw-latest">Go to the latest project</button></div>
+          <div class="chw-view"><div class="chw-track">
+            <div class="chw-grid">${items}</div>
+            <div class="chw-list" hidden>
+              <div class="chw-row chw-head"><span>No.</span><span>Project</span><span>Year</span><span>Firm</span><span>Responsibility</span></div>
+              ${rows}
+            </div>
+          </div></div>
+        </div>
+      </section>`;
+  }
+
+  const items = c.items.map((it, k) => html`
+    <div class="chs-item" data-k="${k}">
+      <button class="chs-icon m-${it.motion || "float"}${it.label ? " is-label" : ""}" data-k="${k}" aria-label="${(it.label || it.title || it.heading || "").replace(/<[^>]+>/g, "")}">${stIcon(it)}</button>
+      <div class="chs-text" data-k="${k}" data-reveal>${stItemText(it, ci, k)}</div>
+    </div>`).join("");
+  return html`
+    <section class="pin chs" id="chapter-${ci + 1}" data-steps="${c.items.length}" data-ch="${ci}">
+      <div class="stage">
+        <div class="chs-top"><p class="chs-sub">${c.subtitle || ""}</p></div>
+        <div class="chs-field">
+          ${items}
+          <div class="chs-media" aria-hidden="true">
+            <div class="chs-media-box"><div class="chs-media-view"></div>
+              <button class="chs-media-close" aria-label="Close">+</button></div>
+            <div class="chs-media-nav"><span class="chs-media-count"></span>
+              <button class="chs-prev" aria-label="Previous">${ICON.w}</button><button class="chs-next" aria-label="Next">${ICON.e}</button></div>
+          </div>
+          ${c.end ? `<p class="chs-end"><span>${c.end.text}</span>${plusLink(c.end.goto, `data-goto="${ci + 1}"`, "chs-goto")}</p>` : ""}
+        </div>
+      </div>
+    </section>`;
 }
 
 function initStory() {
-  const main = $("#story");
-  const chapters = STORY.chapters;
-
-  /* ---- 30.1 build sections ---- */
+  const main = $("#story"), chapters = STORY.chapters;
   let out = html`
     <section class="pin st-intro" id="story-intro" data-steps="1" data-pin-mobile>
       <div class="stage">
@@ -667,222 +727,298 @@ function initStory() {
         <p class="st-hint" data-step="${chapters.length + 1}">Choose a chapter — or keep scrolling.</p>
       </div>
     </section>`;
-
-  chapters.forEach((c, ci) => {
-    const today = c.layout === "today";
-    const steps = today ? 4 : c.moments.length + 1;
-    let inner;
-    if (today) {
-      const T = c.today;
-      inner = html`
-        <div class="today">
-          <div class="today-portrait" data-step="1"><svg viewBox="-55 -55 110 110"><circle r="53" pathLength="1"/></svg>
-            <div class="disc">${img("MAIN_ProfilePicture", "", SITE.name)}</div><span class="today-dot"></span></div>
-          <div class="today-copy">
-            <div class="rv" data-step="2"><p class="today-lead">${T.lead}</p><p class="today-role">${T.role}</p></div>
-            <div class="today-focus rv" data-step="3"><h3>${T.focusTitle}</h3>
-              <ul>${T.focus.map(f => `<li>${plusLink(f.label, `data-card="${f.card}"`)}</li>`).join("")}</ul></div>
-            <div class="today-close rv" data-step="4"><p>${T.closing}</p>
-              <div class="row">
-                <a class="pill pill--ghost" href="index.html#key-projects">+ KEY PROJECTS</a>
-                <a class="pill pill--ghost" href="index.html#contacts">+ CONTACTS</a>
-                <a class="btn-cv" href="${SITE.cv}" download>CV${ICON.se}</a>
-              </div></div>
-          </div>
-        </div>`;
-    } else {
-      inner = html`
-        <div class="ch-track-box"><div class="ch-track">
-          <svg class="thread"><defs><mask id="thread-mask-${ci}" maskUnits="userSpaceOnUse" x="-20000" y="-20000" width="60000" height="60000"><path class="msk"/></mask></defs>
-            <path class="dash" mask="url(#thread-mask-${ci})"/><g class="pins"></g></svg>
-          ${c.moments.map(m => momentHTML(m, c)).join("")}
-        </div></div>`;
-    }
-    out += html`
-      <section class="pin ch ch--${c.layout}" id="chapter-${ci + 1}" data-steps="${steps}" data-pin-mobile data-ch="${ci}">
-        <div class="stage">
-          <div class="ch-scene">
-            <div class="ch-window"><div class="ch-fill"></div></div>
-            <svg class="ch-outline"><path pathLength="1"/></svg>
-            ${c.skyline ? img(c.skyline, "ch-skyline", "") : ""}
-            ${c.plane ? img("STORYTELLER_PlaneOutline", "ch-plane", "") + img(c.plane, "ch-plane ch-plane-white", "") : ""}
-            <div class="ch-label"><span>+ ${c.title}</span><small>Chapter ${c.roman || ROMAN[ci]}</small></div>
-            ${inner}
-          </div>
-        </div>
-      </section>`;
-  });
+  chapters.forEach((c, ci) => { out += stChapterHTML(c, ci); });
   main.innerHTML = out;
 
-  // progress bar
-  const bar = make(`<div class="st-progress"><span class="track"></span><span class="fill"></span>${
-    chapters.map((c, i) => `<button data-goto="${i}" aria-label="Chapter ${c.roman || ROMAN[i]}"><span>${c.roman || ROMAN[i]}</span></button>`).join("")}</div>`);
+  // chapter bar (fixed under the header): tabs + progress line + Grid / list
+  const bar = make(html`
+    <div class="stb">
+      <nav class="stb-tabs">${chapters.map((c, i) => html`
+        <button class="stb-tab" data-goto="${i}"><span class="n"><span class="w">CHAPTER </span>${c.roman || ROMAN[i]}</span><span class="t">+ ${c.title}</span></button>`).join("")}</nav>
+      <div class="stb-tools"><button data-view="grid" class="is-on">Grid</button><button data-view="list">list</button></div>
+      <span class="stb-line"><i></i></span>
+    </div>`);
   document.body.appendChild(bar);
 }
 
+/* ---------- 30.2 CHAPTERS I–III ---------- */
+function initStoryChapter(c, ci) {
+  const sec = $(`#chapter-${ci + 1}`), p = Engine.get(sec), field = $(".chs-field", sec);
+  const icons = $$(".chs-icon", sec), texts = $$(".chs-text", sec), end = $(".chs-end", sec);
+  const its = c.items.map((it, k) => ({ it, el: icons[k], tx: texts[k], w0: 0, h0: 0 }));
+  let F = { w: 1, h: 1 }, state = -2;
+
+  const place = (o, x, y, s) => { o.el.style.transform = `translate(${x}px, ${y}px) scale(${s})`; };
+  const render = (step) => {
+    if (!isDesk()) return;
+    const vw = innerWidth, active = step - 1, n = its.length;
+    const railW = Math.max(70, vw * 0.07), focusTop = F.h * 0.08;
+    const rail = its.filter((_, k) => k !== active);
+    sec.classList.toggle("is-focus", active >= 0);
+    its.forEach((o, k) => {
+      const lab = !!o.it.label;
+      o.el.classList.toggle("is-rail", active >= 0 && k !== active);
+      o.el.classList.toggle("is-active", k === active);
+      if (active < 0) {                                     // scattered
+        place(o, o.it.at[0] / 100 * F.w - o.w0 / 2, o.it.at[1] / 100 * F.h - o.h0 / 2, 1);
+      } else if (k === active) {                             // focus: left column
+        const s = lab ? 1 : Math.min(o.w0 * 1.1, vw * 0.12) / o.w0;
+        place(o, 0, focusTop, s);
+        o.tx.style.top = (lab ? focusTop : focusTop + o.h0 * s + 18) + "px";
+      } else {                                               // rail: right column
+        const r = rail.indexOf(o), m = rail.length;
+        const s = lab ? 0.8 : Math.min(o.w0, vw * 0.045) / o.w0;
+        const cy = F.h * (0.04 + 0.92 * (r + 0.5) / m);
+        place(o, F.w - railW / 2 - o.w0 * s / 2, cy - o.h0 * s / 2, s);
+      }
+    });
+    texts.forEach((t, k) => t.classList.toggle("is-on", k === active));
+    end && end.classList.toggle("is-on", active === n - 1);
+  };
+  const layout = () => {
+    const vw = innerWidth;
+    if (!isDesk()) {   // phones: simple vertical sequence
+      its.forEach(o => { o.el.style.transform = ""; o.el.style.width = ""; o.tx.style.top = ""; });
+      return;
+    }
+    F = { w: field.clientWidth, h: field.clientHeight };
+    its.forEach(o => {
+      o.el.style.width = o.it.label ? "" : (o.it.size || 6) * vw / 100 + "px";
+      o.w0 = o.el.offsetWidth; o.h0 = o.el.offsetHeight;
+    });
+    state = -2; render(p.step ?? 0);
+  };
+  Engine.layoutHooks.push(layout);
+  p.onStep = (step) => {
+    if (step === state) return;
+    state = step; StMedia.close(); render(Math.max(0, step));
+  };
+  icons.forEach((b, k) => b.addEventListener("click", () => {
+    if (isDesk()) Engine.goToStep(sec, k + 1);
+  }));
+  ST.chapters[ci] = { sec };
+}
+
+/* ---------- 30.3 MEDIA BOX ---------- */
+const StMedia = {
+  cur: null, idx: 0, orig: null,
+  open(id, btn) {
+    const m = ST.media[id]; if (!m) return;
+    const sec = $(`#chapter-${m.ci + 1}`), box = $(".chs-media", sec);
+    if (this.cur === m && box.classList.contains("is-open")) { this.close(); return; }
+    this.close();
+    this.cur = m; this.idx = 0; this.box = box; this.sec = sec;
+    const tx = btn.closest(".chs-text");
+    this.tx = tx; this.orig = tx ? { t: $("[data-mt]", tx)?.innerHTML, x: $("[data-mx]", tx)?.innerHTML } : null;
+    if (!isDesk()) btn.closest(".chs-text").after(box);       // phones: open right under the text
+    this.show();
+    box.classList.add("is-open"); box.setAttribute("aria-hidden", "false");
+    sec.classList.add("is-media");
+  },
+  show() {
+    const m = this.cur, list = m.list, view = $(".chs-media-view", this.box);
+    const e = list[this.idx];
+    let inner = "";
+    if (e) {
+      const src = mediaSrc(e.src), k = mediaKind(src);
+      if (k === "image") inner = `<img src="${encodeURI(src)}" alt="">`;
+      else if (k === "html") inner = `<iframe src="${src}" title="Media"></iframe>`;
+      else if (k === "video") inner = `<video src="${encodeURI(src)}" controls playsinline></video>`;
+      else inner = `<iframe src="${ytEmbed(e.src)}" title="Video" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+      if (this.tx && (e.title || e.text)) {
+        if (e.title && $("[data-mt]", this.tx)) $("[data-mt]", this.tx).innerHTML = e.title;
+        if (e.text && $("[data-mx]", this.tx)) $("[data-mx]", this.tx).innerHTML = e.text;
+      }
+    }
+    view.innerHTML = inner;
+    const many = list.length > 1;
+    $(".chs-media-nav", this.box).classList.toggle("is-many", many);
+    $(".chs-media-count", this.box).textContent = many ? `${this.idx + 1} / ${list.length}` : "";
+  },
+  step(d) { if (!this.cur || this.cur.list.length < 2) return; this.idx = (this.idx + d + this.cur.list.length) % this.cur.list.length; this.show(); },
+  close() {
+    if (!this.cur) return;
+    const box = this.box;
+    box.classList.remove("is-open"); box.setAttribute("aria-hidden", "true");
+    this.sec.classList.remove("is-media");
+    const v = $(".chs-media-view", box); setTimeout(() => { if (!box.classList.contains("is-open")) v.innerHTML = ""; }, 700);
+    if (this.tx && this.orig) {
+      if (this.orig.t !== undefined && $("[data-mt]", this.tx)) $("[data-mt]", this.tx).innerHTML = this.orig.t;
+      if (this.orig.x !== undefined && $("[data-mx]", this.tx)) $("[data-mx]", this.tx).innerHTML = this.orig.x;
+    }
+    this.cur = null; this.tx = null; this.orig = null;
+  },
+  init() {
+    document.addEventListener("click", e => {
+      const s = e.target.closest("[data-see]");
+      if (s) { e.preventDefault(); this.open(+s.dataset.see, s); return; }
+      if (e.target.closest(".chs-media-close")) this.close();
+      if (e.target.closest(".chs-prev")) this.step(-1);
+      if (e.target.closest(".chs-next")) this.step(1);
+    });
+    document.addEventListener("keydown", e => {
+      if (!this.cur) return;
+      if (e.key === "Escape") this.close();
+      if (e.key === "ArrowLeft") this.step(-1);
+      if (e.key === "ArrowRight") this.step(1);
+    });
+  }
+};
+
+/* ---------- 30.4 CHAPTER IV : GALLERY ---------- */
+function initStoryWork(c, ci) {
+  const sec = $(`#chapter-${ci + 1}`), p = Engine.get(sec);
+  const view = $(".chw-view", sec), track = $(".chw-track", sec), grid = $(".chw-grid", sec), list = $(".chw-list", sec);
+  const items = $$(".chw-item", sec);
+  const W = { CW: 1, VH: 1, H: 1, open: -1, off: 0, cur: 0, mode: "grid" };
+  const SIZE = { L: 0.5, M: 0.38, S: 0.27 };
+
+  const gridLayout = () => {
+    if (!isDesk()) {   // phones: one column, in the normal flow
+      $$(".chw-tile, .chw-desc, .chw-quote, .chw-img", grid).forEach(el => { el.style.cssText = ""; });
+      grid.style.height = ""; return;
+    }
+    const CW = grid.clientWidth, gap = innerHeight * 0.09, D = CW * 0.36;
+    const tileBox = (it, w) => {
+      const t = $(".chw-tile", it), im = $(".chw-img img", it);
+      const ar = im && im.naturalWidth ? im.naturalHeight / im.naturalWidth : 0.62;
+      t.style.width = w + "px"; $(".chw-img", it).style.height = w * ar + "px";
+      return { t, w, h: t.offsetHeight };
+    };
+    const put = (el, x, y) => { el.style.transform = `translate(${x}px, ${y}px)`; };
+    // rows: a "left" followed by a "right" make one row; quotes and others are single rows
+    const g = c.gallery, rows = [];
+    for (let i = 0; i < g.length; i++) {
+      if (!g[i].quote && g[i].side === "left" && g[i + 1] && !g[i + 1].quote && g[i + 1].side === "right") { rows.push([i, i + 1]); i++; }
+      else rows.push([i]);
+    }
+    let y = 0;
+    rows.forEach(r => {
+      if (g[r[0]].quote) {
+        const q = $(".chw-quote", items[r[0]]); q.style.width = CW * 0.56 + "px";
+        put(q, CW * 0.22, y); y += q.offsetHeight + gap; return;
+      }
+      const boxes = r.map(i => ({ i, ...tileBox(items[i], (SIZE[g[i].size] || SIZE.M) * CW) }));
+      const openHere = boxes.find(b => b.i === W.open);
+      boxes.forEach(b => { const d = $(".chw-desc", items[b.i]); d.style.width = D + "px"; d.classList.toggle("is-on", b.i === W.open); });
+      if (!openHere) {
+        if (boxes.length === 2) {
+          const [a, b] = boxes, dy = a.h * 0.28;
+          put(a.t, 0, y); put(b.t, CW - b.w, y + dy);
+          y += Math.max(a.h, dy + b.h) + gap;
+        } else {
+          const b = boxes[0], side = g[b.i].side;
+          put(b.t, side === "right" ? CW - b.w : side === "center" ? (CW - b.w) / 2 : 0, y);
+          y += b.h + gap;
+        }
+        return;
+      }
+      // description open: it takes the place beside the project; the neighbour moves down, a centred one moves left
+      const o = openHere, other = boxes.find(b => b !== o), d = $(".chw-desc", items[o.i]);
+      const side = g[o.i].side === "right" ? "right" : "left";
+      const ox = side === "right" ? CW - o.w : 0, dx = side === "right" ? 0 : CW - D;
+      put(o.t, ox, y); put(d, dx, y);
+      let rowH = Math.max(o.h, d.offsetHeight);
+      if (other) { y += rowH + gap * 0.6; put(other.t, other === boxes[1] ? CW - other.w : 0, y); rowH = other.h; }
+      y += rowH + gap;
+    });
+    grid.style.height = y + "px";
+  };
+  const measure = () => {
+    if (!isDesk()) { track.style.transform = ""; return; }
+    W.VH = view.clientHeight;
+    if (W.mode === "grid") gridLayout();
+    W.H = (W.mode === "grid" ? grid : list).offsetHeight;
+    const steps = Math.max(1, Math.ceil(Math.max(0, W.H - W.VH) / Engine.stepLen()) + 1);
+    if (steps !== p.stepsDesk) { p.stepsDesk = steps; Engine.requestLayout(); }
+  };
+  Engine.layoutHooks.push(measure);
+  p.onFrame = (t) => {
+    if (!isDesk() || t < -1.2 || t > p.steps + 1.2) return;
+    W.off = clamp(t * Engine.stepLen(), 0, Math.max(0, W.H - W.VH + innerHeight * 0.06));
+    W.cur = REDUCED ? W.off : lerp(W.cur, W.off, 0.18);
+    if (Math.abs(W.cur - W.off) < 0.3) W.cur = W.off;
+    track.style.transform = `translate3d(0, ${-W.cur}px, 0)`;
+  };
+
+  // scroll the page so that an element of the gallery is near the top of the view
+  const reveal = (el) => {
+    if (!isDesk()) { el.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "start" }); return; }
+    const m = (el.style.transform.match(/translate\(([-\d.]+)px, ([-\d.]+)px\)/) || [0, 0, 0]);
+    const y = +m[2] - innerHeight * 0.04;
+    window.scrollTo({ top: p.top + clamp(y, 0, W.H) , behavior: REDUCED ? "auto" : "smooth" });
+  };
+  const toggleDesc = (i, force) => {
+    const open = force === undefined ? W.open !== i : force;
+    W.open = open ? i : -1;
+    items.forEach((it, k) => { const a = $(".chw-arrow", it); if (a) { a.classList.toggle("is-open", k === W.open); a.setAttribute("aria-expanded", k === W.open); } });
+    if (!isDesk()) { items.forEach((it, k) => $(".chw-desc", it)?.classList.toggle("is-on", k === W.open)); return; }
+    measure();
+  };
+  items.forEach((it, i) => { const a = $(".chw-arrow", it); a && a.addEventListener("click", () => toggleDesc(i)); });
+
+  const setMode = (mode) => {
+    W.mode = mode; grid.hidden = mode !== "grid"; list.hidden = mode !== "list";
+    $$(".stb-tools button").forEach(b => b.classList.toggle("is-on", b.dataset.view === mode));
+    Engine.requestLayout();
+  };
+  $$(".stb-tools button").forEach(b => b.addEventListener("click", () => {
+    setMode(b.dataset.view);
+    window.scrollTo({ top: Engine.get(sec).top + 2, behavior: "auto" });
+  }));
+  // list row → open that project in the grid
+  $$(".chw-row[data-n]", sec).forEach(r => r.addEventListener("click", () => {
+    const it = items.find(x => x.dataset.n === r.dataset.n), i = items.indexOf(it);
+    setMode("grid"); toggleDesc(i, true);
+    requestAnimationFrame(() => requestAnimationFrame(() => reveal($(".chw-tile", it))));
+  }));
+  $(".chw-latest", sec).addEventListener("click", () => {
+    const last = items.filter(x => x.dataset.n).pop();
+    setMode("grid");
+    requestAnimationFrame(() => requestAnimationFrame(() => reveal($(".chw-tile", last))));
+  });
+  ST.chapters[ci] = { sec };
+}
+
+/* ---------- 30.5 BEHAVIOUR: chapter bar, jumps, chapter list ---------- */
 function initStoryBehaviour() {
   const chapters = STORY.chapters;
   const L = () => Engine.stepLen();
 
-  // jump links (chapter list, "+ Go to Chapter …", progress ticks)
+  // jump links (chapter list, chapter bar, "+ Go to Chapter …")
   document.addEventListener("click", e => {
     const g = e.target.closest("[data-goto]");
     if (!g) return;
     const sec = $(`#chapter-${+g.dataset.goto + 1}`);
+    if (!sec) return;
     const p = Engine.get(sec);
-    window.scrollTo({ top: p.top + 0.02 * L(), behavior: REDUCED ? "auto" : "smooth" });
+    const y = p.pinned ? p.top + 0.02 * L() : sec.getBoundingClientRect().top + scrollY - $(".stb").offsetHeight - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) || 64);
+    window.scrollTo({ top: y, behavior: REDUCED ? "auto" : "smooth" });
   });
 
   // chapter list: titles turn navy one after the other
   const list = Engine.get($("#chapters"));
   list.onStep = step => $$(".st-chapters button").forEach((b, i) => b.classList.toggle("is-done", step >= i + 2));
 
-  // chapters
   chapters.forEach((c, ci) => {
-    const sec = $(`#chapter-${ci + 1}`), p = Engine.get(sec);
-    const scene = $(".ch-scene", sec), win = $(".ch-window", sec), fill = $(".ch-fill", sec);
-    const outline = $(".ch-outline path", sec), sky = $(".ch-skyline", sec), label = $(".ch-label", sec);
-    const planeO = $(".ch-plane:not(.ch-plane-white)", sec), planeW = $(".ch-plane-white", sec);
-    const box = $(".ch-track-box", sec), track = $(".ch-track", sec);
-    const moments = $$(".mo", sec);
-    const svg = $(".thread", sec);
-    const dash = svg && $(".dash", svg), msk = svg && $(".msk", svg), pinsG = svg && $(".pins", svg);
-    const geo = { shape: null, pos: [], focus: [], lens: [], total: 0, W: 0, H: 0 };
-    let cur = null;
-
-    const layout = () => {
-      const S = (isDesk() ? SHAPES.desk : SHAPES.mob)[c.layout];
-      geo.shape = S;
-      const poly = [...S.edge, [100, 100], [0, 100]];
-      win.style.clipPath = `polygon(${poly.map(([x, y]) => `${x}% ${y}%`).join(",")})`;
-      const sr = scene.getBoundingClientRect();
-      geo.sw = sr.width; geo.sh = sr.height;
-      outline.ownerSVGElement.setAttribute("viewBox", `0 0 ${sr.width} ${sr.height}`);
-      outline.setAttribute("d", "M" + S.edge.map(([x, y]) => `${x / 100 * sr.width} ${y / 100 * sr.height}`).join(" L"));
-      if (!box) return;
-      const [x0, y0, x1, y1] = S.box;
-      Object.assign(box.style, { left: x0 + "%", top: y0 + "%", width: (x1 - x0) + "%", height: (y1 - y0) + "%" });
-      const W = box.clientWidth, H = box.clientHeight;
-      geo.W = W; geo.H = H;
-      const desk = isDesk();
-      if (S.axis === "y") {
-        const colW = desk ? Math.max(260, W * 0.4) : W * 0.84;
-        const xs = desk ? [W * 0.1, W * 0.52] : [W * 0.1, W * 0.1];
-        let y = H * 0.12;
-        const pts = [];
-        moments.forEach((m, i) => {
-          const x = xs[i % 2];
-          m.style.width = colW + "px"; m.style.left = x + "px"; m.style.top = y + "px";
-          const h = m.offsetHeight;
-          pts.push({ x, y, h });
-          y += h + H * (desk ? 0.24 : 0.2);
-        });
-        // thread (orthogonal dashed path)
-        let d = "", len = 0, lx, ly;
-        const lens = [];
-        pts.forEach((q, i) => {
-          const px = q.x - 18, py = q.y + 9;
-          if (i === 0) { d = `M${px} ${-H} V${py}`; len = H + py; lx = px; ly = py; }
-          else {
-            const prev = pts[i - 1], mid = prev.y + prev.h + (q.y - prev.y - prev.h) / 2;
-            d += ` V${mid} H${px} V${py}`;
-            len += Math.abs(mid - ly) + Math.abs(px - lx) + Math.abs(py - mid);
-            lx = px; ly = py;
-          }
-          lens.push(len);
-        });
-        const last = pts[pts.length - 1];
-        d += ` V${last.y + last.h + H}`;
-        geo.total = len + last.h + H;
-        geo.pos = pts; geo.lens = lens;
-        geo.focus = pts.map(q => q.y + Math.min(q.h, H * 0.7) / 2);
-        svg.setAttribute("width", W); svg.setAttribute("height", y + H);
-        svg.style.width = W + "px"; svg.style.height = (y + H) + "px";
-        dash.setAttribute("d", d); msk.setAttribute("d", d);
-        pinsG.innerHTML = pts.map(q => `<circle class="pin-dot" cx="${q.x - 18}" cy="${q.y + 9}" r="3"/>`).join("");
-      } else if (S.axis === "x") {
-        const sp = desk ? Math.max(W * 0.4, 360) : W * 0.84;
-        const lineY = H * (desk ? 0.22 : 0.16);
-        const boxH = moments[0] && $(".mo-logo-box", moments[0]) ? $(".mo-logo-box", moments[0]).offsetHeight : 50;
-        const pts = [];
-        moments.forEach((m, i) => {
-          const x = i * sp;
-          m.style.width = (sp * 0.82) + "px"; m.style.left = x + "px";
-          const hasLogo = !!$(".mo-logo-box", m);
-          m.style.top = (hasLogo ? lineY - boxH / 2 : lineY - m.offsetHeight - 14) + "px";
-          pts.push({ x });
-        });
-        const end = pts[pts.length - 1].x + W;
-        const d = `M${-W} ${lineY} H${end}`;
-        geo.total = end + W; geo.pos = pts;
-        geo.lens = pts.map(q => q.x + W + 4);
-        geo.focus = pts.map(q => q.x);
-        geo.lineY = lineY;
-        svg.setAttribute("width", end); svg.setAttribute("height", H);
-        svg.style.width = end + "px"; svg.style.height = H + "px"; svg.style.left = 0;
-        dash.setAttribute("d", d); msk.setAttribute("d", d);
-        pinsG.innerHTML = "";
-      }
-      if (msk) { msk.style.strokeDasharray = `${geo.total} ${geo.total}`; }
-      cur = null;
-    };
-    Engine.layoutHooks.push(layout);
-
-    p.onFrame = (t) => {
-      if (t < -1.6 || t > p.steps + 1.2) return;
-      // opening: line draws → navy pours → skyline & label
-      const o = clamp(t);
-      const draw = smooth(clamp(o / 0.55));
-      outline.style.strokeDashoffset = 1 - draw;
-      fill.style.transform = `scaleY(${smooth(clamp((o - 0.3) / 0.55))})`;
-      sky && sky.classList.toggle("is-on", o > 0.45);
-      label.classList.toggle("is-on", o > 0.5);
-      planeW && planeW.classList.toggle("is-on", o > 0.75);
-      if (planeO) {
-        const S = geo.shape, a = S.edge[0], b = S.edge[1];
-        const f = clamp(o / 0.5);
-        const px = lerp(a[0] - 8, b[0], f) / 100 * geo.sw, py = lerp(a[1], b[1], f) / 100 * geo.sh;
-        const wPl = Math.min(geo.sw * 0.09, 120);
-        Object.assign(planeO.style, { width: wPl + "px", left: 0, top: 0,
-          transform: `translate(${px - wPl * 0.55}px, ${py - wPl * 0.36}px)`,
-          opacity: (o > 0.02 && o < 0.62 && isDesk()) ? 1 : 0, transition: "opacity .4s" });
-      }
-      if (!box || !geo.pos.length) return;
-
-      // moments: focus moves from one to the next, resting on each
-      const n = moments.length;
-      const m = clamp(t - 1, 0, n - 1);
-      const k = Math.min(Math.floor(m), n - 2 < 0 ? 0 : n - 2), f = n > 1 ? m - k : 0;
-      const e = smooth(clamp((f - 0.35) / 0.55));
-      const kk = n > 1 ? k : 0, k2 = Math.min(kk + 1, n - 1);
-      const focus = lerp(geo.focus[kk], geo.focus[k2], m >= n - 1 ? 1 : e);
-      const drawn = lerp(geo.lens[kk], geo.lens[k2], m >= n - 1 ? 1 : e) * (t < 1 ? clamp((t - 0.55) / 0.45) : 1);
-      const target = geo.shape.axis === "y" ? geo.H * 0.5 - focus : geo.W * (isDesk() ? 0.3 : 0.06) - focus;
-      cur = cur === null ? target : lerp(cur, target, REDUCED ? 1 : 0.12);
-      track.style.transform = geo.shape.axis === "y" ? `translate3d(0, ${cur}px, 0)` : `translate3d(${cur}px, 0, 0)`;
-      msk.style.strokeDashoffset = geo.total - drawn;
-      moments.forEach((mo, i) => mo.classList.toggle("is-on", t > 0.55 && m >= i - 0.45 + (i === 0 ? 0 : 0.1)));
-      if (pinsG) $$("circle", pinsG).forEach((cEl, i) => cEl.style.opacity = (t > 0.55 && m >= i - 0.45) ? 1 : 0);
-    };
+    if (c.type === "work") initStoryWork(c, ci);
+    else if (c.type !== "today") initStoryChapter(c, ci);
   });
+  StMedia.init();
 
-  // progress bar
-  const bar = $(".st-progress"), fillEl = $(".fill", bar), ticks = $$("button", bar);
+  // chapter bar: visible from Chapter I, current tab, progress line
+  const bar = $(".stb"), tabs = $$(".stb-tab", bar), fill = $(".stb-line i", bar);
   const secs = chapters.map((_, i) => $(`#chapter-${i + 1}`));
-  let start = 0, end = 1;
-  Engine.layoutHooks.push(() => {
-    const tops = secs.map(s => Engine.get(s).top);
-    start = tops[0]; end = tops[tops.length - 1] + 0.9 * L();
-    ticks.forEach((b, i) => b.style.left = ((tops[i] - start) / (end - start) * 100) + "%");
-    bar.tops = tops;
-  });
+  const workIdx = chapters.findIndex(c => c.type === "work");
   Engine.frameHooks.push(() => {
-    const y = scrollY;
-    bar.classList.toggle("is-on", y > start - innerHeight * 0.4);
-    fillEl.style.transform = `scaleX(${clamp((y - start) / (end - start))})`;
-    let current = -1;
-    ticks.forEach((b, i) => { const done = y >= bar.tops[i] - 2; b.classList.toggle("is-done", done); if (done) current = i; });
-    ticks.forEach((b, i) => b.classList.toggle("is-current", i === current));
+    const vh = innerHeight, tops = secs.map(s => s.getBoundingClientRect().top);
+    let cur = -1;
+    tops.forEach((t, i) => { if (t < vh * 0.5) cur = i; });
+    bar.classList.toggle("is-on", cur >= 0);
+    tabs.forEach((b, i) => b.classList.toggle("is-current", i === cur));
+    bar.classList.toggle("is-work", cur === workIdx);
+    const first = Engine.get(secs[0]), last = Engine.get(secs[secs.length - 1]);
+    fill.style.transform = `scaleX(${clamp((scrollY - first.top) / Math.max(1, last.top - first.top))})`;
   });
 }
 
