@@ -308,7 +308,7 @@ const STORY = {
           year: "2016",
           title: "Bronze winner",
           text: "Awarded in architecture, building and structure design category for the project “Sunshade-deck canopy”.",
-          see: { label: "+ See the project", media: [] }
+          see: { label: "+ See the project", media: ["https://youtu.be/Gc7RRU74RP0"] }
         },
         {
           icon: "storyteller/ch3-intergros.jpg", at: [66, 74], size: 2.6, motion: "float",
