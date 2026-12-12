@@ -223,7 +223,7 @@ const STORY = {
           icon: "storyteller/ch1-palette.png", at: [33, 52], size: 6, motion: "tilt",
           heading: "It all began with a passion for <b>drawing &amp; painting</b>.",
           text: "Discovered my passion for drawing by my loving parents, I started from the early age to learn how to draw and paint.",
-          see: { label: "+ See some of my paintings", media: ["storyteller/ch1-painting-01", "storyteller/ch1-painting-02","storyteller/ch1-painting-03", "storyteller/ch1-painting-04", "storyteller/ch1-painting-05", "storyteller/ch1-painting-06", "storyteller/ch1-painting-07", "storyteller/ch1-painting-08", "storyteller/ch1-painting-09"] }
+          see: { label: "+ See some of my paintings", media: ["storyteller/ch1-painting-01.jpg", "storyteller/ch1-painting-02.jpg","storyteller/ch1-painting-03.jpg", "storyteller/ch1-painting-04.jpg", "storyteller/ch1-painting-05.jpg", "storyteller/ch1-painting-06.jpg", "storyteller/ch1-painting-07.jpg", "storyteller/ch1-painting-08.jpg", "storyteller/ch1-painting-09.jpg"]}
         },
         {
           label: "Geometry!", at: [47, 22], motion: "geometry",
