@@ -239,7 +239,7 @@ const STORY = {
           icon: "storyteller/ch1-graduation-cap.jpg", at: [66, 18], size: 7, motion: "toss",
           year: "2009",
           title: "Bachelor’s Degree<br>Architecture",
-          text: "I graduated from Azad University of Isfahan, earning an honours distinction in my third year.",
+          text: "I graduated from Azad University of Isfahan, earning an honours distinction in my third year. My thesis was PREFABRICATED HOUSING SYSTEM; A house assembled from moulded glass-fibre reinforced concrete panels on a 1200 mm grid – bolted, not built, and able to move.",
           see: { label: "+ See thesis", media: ["storyteller/ch1-thesis-01.jpg", "storyteller/ch1-thesis-02.jpg", "storyteller/ch1-thesis-03.jpg", "storyteller/ch1-thesis-04.jpg", "storyteller/ch1-thesis-05.jpg", "storyteller/ch1-thesis-06.jpg", "storyteller/ch1-thesis-07.jpg", "storyteller/ch1-thesis-08.jpg", "storyteller/ch1-thesis-09.jpg", "storyteller/ch1-thesis-10.jpg", "storyteller/ch1-thesis-11.jpg", "storyteller/ch1-thesis-12.jpg", "storyteller/ch1-thesis-13.jpg", "storyteller/ch1-thesis-14.jpg", "storyteller/ch1-thesis-15.jpg", "storyteller/ch1-thesis-16.jpg"]}
         }
       ],
