@@ -100,9 +100,9 @@ const PROJECTS = [
     challenge: "Early hospital planning means fitting a complex programme into a given building while keeping related departments close together. Done by hand, it's slow, it yields only a few options, and it's hard to show which layout works best.",
     solution: "I built a generative design workflow that links the building programme, the department relationships and the building mass directly in Revit. The tool generates many layout options automatically, scores each one against the planning rules, and turns the chosen option back into a Revit model, ready for design development.",
     workflow: [
-      { title: "Extract",  text: "Describe the step.", image: "" },
-      { title: "Structure", text: "Describe the step.", image: "" },
-      { title: "Publish",  text: "Describe the step.", image: "" }
+      { title: "Extract",  text: "The building programme, the relationship matrix and the building mass are read straight from Excel and Revit: functions, areas, colours, adjacencies and floor outlines, all in one dataset.", image: "" },
+      { title: "Generate", text: "A structural grid is laid over every floor, and the functions are placed cell by cell following the planning rules. Generative Design then produces and scores hundreds of options.", image: "" },
+      { title: "Build",  text: "The chosen option is built back in Revit as Areas, Rooms, grids and colour-coded plans, ready for review and design development.", image: "" }
     ]
   },
   {
