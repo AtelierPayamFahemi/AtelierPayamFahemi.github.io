@@ -205,7 +205,6 @@ body.show-side-menu .side-menu { opacity: 1; pointer-events: auto; }
 .flyer {
   position: fixed; left: 0; top: 0; z-index: 55;
   transform-origin: 0 0;
-  will-change: transform, opacity;
   white-space: nowrap;
   pointer-events: none;
 }

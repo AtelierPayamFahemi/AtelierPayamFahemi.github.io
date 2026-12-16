@@ -250,10 +250,8 @@ const Flyers = {
   },
   measure() {
     this.list.forEach(f => {
-      f.el.style.fontSize = "";                              // measure at the header size
       f.w = f.el.offsetWidth; f.h = f.el.offsetHeight;
-      f.big = parseFloat(getComputedStyle(f.slot).fontSize);
-      f.S = f.big / parseFloat(getComputedStyle(f.el).fontSize);
+      f.S = parseFloat(getComputedStyle(f.slot).fontSize) / parseFloat(getComputedStyle(f.el).fontSize);
       f.pin = Engine.get(f.sec);
       const r = f.slot.getBoundingClientRect();
       f.y0 = Math.min(innerHeight * 0.3, r.top + scrollY + r.height / 2);
@@ -277,14 +275,8 @@ const Flyers = {
       const next = this.list[i + 1];
       if (next) o = clamp((next.sec.getBoundingClientRect().top - vh * 0.15) / (vh * 0.55));
       if (r.top > vh && e === 0) o = 0;
-      if (e <= 0 || e >= 1) {   // at rest (centred or in the header): real font size, whole pixels, no layer → sharp
-        f.el.style.transform = `translate(${snap(x)}px, ${snap(y)}px)`;
-        f.el.style.fontSize = e <= 0 ? f.big + "px" : "";
-        f.el.style.willChange = "auto";
-      } else {                  // moving: scaled layer
-        f.el.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${s})`;
-        f.el.style.fontSize = f.el.style.willChange = "";
-      }
+      // 2D transform on whole pixels, no GPU layer: the text is redrawn sharp in every frame
+      f.el.style.transform = `translate(${snap(x)}px, ${snap(y)}px) scale(${s})`;
       f.el.style.color = mix(GRAY, NAVY, e);
       f.el.style.opacity = o;
       f.plus.style.opacity = 1 - e;
@@ -369,8 +361,7 @@ function initMain() {
   const solutions = $("#solutions");
   let nm = {}, cm = {};
   Engine.layoutHooks.push(() => {
-    name.style.fontSize = "";
-    nm = { w: name.offsetWidth, h: name.offsetHeight, fs: parseFloat(getComputedStyle(name).fontSize) };
+    nm = { w: name.offsetWidth, h: name.offsetHeight };
     cm = { w: cta.offsetWidth, h: cta.offsetHeight };
   });
   Engine.frameHooks.push(() => {
@@ -379,18 +370,10 @@ function initMain() {
     const e = ease(clamp(scrollY / (vh * 0.7)));
     const ns = $(".hdr-slot-name").getBoundingClientRect();
     const S0 = (vw - pad * 2) / nm.w;
-    if (e >= 1) {   // landed in the header: plain text at whole pixels (sharp edges)
-      name.style.transform = "none"; name.style.willChange = "auto"; name.style.fontSize = "";
-      name.style.left = Math.round(ns.left) + "px"; name.style.top = Math.round(ns.top) + "px";
-    } else if (e <= 0) {   // resting big at the top: real font size instead of a scaled layer
-      name.style.transform = "none"; name.style.willChange = "auto"; name.style.fontSize = nm.fs * S0 + "px";
-      name.style.left = Math.round(pad) + "px"; name.style.top = Math.round(vh * 0.055) + "px";
-    } else {
-      name.style.left = name.style.top = name.style.willChange = name.style.fontSize = "";
-      name.style.transform = `translate3d(${lerp(pad, ns.left, e)}px, ${lerp(vh * 0.055, ns.top, e)}px, 0) scale(${lerp(S0, 1, e)})`;
-    }
+    // 2D transform on whole pixels, no GPU layer: sharp at every moment, no switch when it lands
+    name.style.transform = `translate(${snap(lerp(pad, ns.left, e))}px, ${snap(lerp(vh * 0.055, ns.top, e))}px) scale(${lerp(S0, 1, e)})`;
     const cs = $(".hdr-slot-cta").getBoundingClientRect();
-    cta.style.transform = `translate3d(${lerp(vw - pad - cm.w, cs.left, e)}px, ${lerp(vh * 0.9 - cm.h, cs.top, e)}px, 0)`;
+    cta.style.transform = `translate(${snap(lerp(vw - pad - cm.w, cs.left, e))}px, ${snap(lerp(vh * 0.9 - cm.h, cs.top, e))}px)`;
 
     const nav = solutions.getBoundingClientRect().top < vh * 0.55;
     document.body.classList.toggle("hdr-nav", nav);
