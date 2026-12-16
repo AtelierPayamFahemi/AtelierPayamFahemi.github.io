@@ -235,6 +235,7 @@ const Engine = {
    ===================================================================== */
 const GRAY = [171, 171, 171], NAVY = [0, 45, 85];
 const mix = (a, b, t) => `rgb(${a.map((v, i) => Math.round(lerp(v, b[i], t))).join(" ")})`;
+const GRAY_A = a => `rgb(171 171 171 / ${a.toFixed(3)})`;
 const Flyers = {
   list: [],
   init() {
@@ -277,9 +278,8 @@ const Flyers = {
       if (r.top > vh && e === 0) o = 0;
       // 2D transform on whole pixels, no GPU layer: the text is redrawn sharp in every frame
       f.el.style.transform = `translate(${snap(x)}px, ${snap(y)}px) scale(${s})`;
-      f.el.style.color = mix(GRAY, NAVY, e);
-      f.el.style.opacity = o;
-      f.plus.style.opacity = 1 - e;
+      f.el.style.color = mix(GRAY, NAVY, e).replace(")", ` / ${o.toFixed(3)})`);   // colour fades keep the text sharp
+      f.plus.style.color = GRAY_A(o * (1 - e));
     });
   }
 };
@@ -747,7 +747,12 @@ function initStoryChapter(c, ci) {
   const its = c.items.map((it, k) => ({ it, el: icons[k], tx: texts[k], w0: 0, h0: 0 }));
   let F = { w: 1, h: 1 }, state = -2;
 
-  const place = (o, x, y, s) => { o.el.style.transform = `translate(${x}px, ${y}px) scale(${s})`; };
+  const place = (o, x, y, s) => {
+    if (o.it.label) {   // word icons: position + font size, so the words are never a scaled layer (stay sharp)
+      o.el.style.left = snap(x) + "px"; o.el.style.top = snap(y) + "px";
+      $(".st-label", o.el).style.fontSize = `calc(var(--fs-3) * ${s})`;
+    } else o.el.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
+  };
   const render = (step) => {
     if (!isDesk()) return;
     const vw = innerWidth, active = step - 1, n = its.length;
@@ -777,7 +782,8 @@ function initStoryChapter(c, ci) {
   const layout = () => {
     const vw = innerWidth;
     if (!isDesk()) {   // phones: simple vertical sequence
-      its.forEach(o => { o.el.style.transform = ""; o.el.style.width = ""; o.tx.style.top = ""; });
+      its.forEach(o => { o.el.style.transform = o.el.style.left = o.el.style.top = ""; o.el.style.width = ""; o.tx.style.top = "";
+        const l = $(".st-label", o.el); if (l) l.style.fontSize = ""; });
       return;
     }
     F = { w: field.clientWidth, h: field.clientHeight };
@@ -884,7 +890,7 @@ function initStoryWork(c, ci) {
       t.style.width = w + "px"; $(".chw-img", it).style.height = w * ar + "px";
       return { t, w, h: w * ar + $("figcaption", t).offsetHeight };   // target height, not the animating one
     };
-    const put = (el, x, y) => { el.style.transform = `translate(${x}px, ${y}px)`; };
+    const put = (el, x, y) => { el.style.left = snap(x) + "px"; el.style.top = snap(y) + "px"; };   // paint-only move: text stays sharp
     // rows: a "left" followed by a "right" make one row; quotes and others are single rows
     const g = c.gallery, rows = [];
     for (let i = 0; i < g.length; i++) {
@@ -1074,7 +1080,7 @@ function initProject() {
     fly.firstChild.style.opacity = 1 - e;
     fly.style.visibility = e >= 1 ? "hidden" : "";       // hand over to the real title
     h1.style.visibility = e >= 1 ? "" : "hidden";
-    sides.forEach(el => el.style.opacity = clamp((e - 0.6) / 0.4));
+    sides.forEach(el => el.style.color = `rgb(171 171 171 / ${clamp((e - 0.6) / 0.4)})`);   // colour fade keeps the text sharp
   });
 }
 
