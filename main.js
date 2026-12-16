@@ -26,6 +26,7 @@ const $  = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp  = (a, b, t) => a + (b - a) * t;
+const snap  = v => Math.round(v * devicePixelRatio) / devicePixelRatio;   // whole device pixels → sharp text
 const smooth = t => t * t * (3 - 2 * t);
 const ease = t => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const DESK = window.matchMedia("(min-width: 900px) and (min-height: 560px)");
@@ -159,7 +160,7 @@ const Engine = {
       p.sec.style.height = p.pinned ? (vh + p.steps * L + (p.coveredBy ? vh : 0)) + "px" : "";
       p.sec.style.marginTop = p.covers ? -vh + "px" : "";
       p.sec.classList.remove("is-covering");
-      p.stage.style.setProperty("--veil", 0);
+      p.stage.style.setProperty("--draw", 0); p.stage.style.setProperty("--line", 0);
     });
     this.pins.forEach(p => {
       p.top = p.sec.getBoundingClientRect().top + scrollY; p.step = null;
@@ -201,13 +202,14 @@ const Engine = {
       else if (r.top > vh) el.classList.remove("is-on");
     });
 
-    // cover transition: hide the sliding page's top strip until it arrives, dim the page underneath
+    // cover transition: the page underneath stays as it is; the rising page carries a navy line
+    // on its top edge that draws left → right, rides up with it and fades as it arrives under the header
     this.pins.forEach(p => {
-      if (p.covers) p.sec.classList.toggle("is-covering", p.t < -0.001);
-      if (p.coveredBy) {
-        const v = clamp((vh - p.coveredBy.sec.getBoundingClientRect().top) / vh);
-        p.stage.style.setProperty("--veil", (v * (page === "main" || page === "story" ? 0.6 : 0.25)).toFixed(3));   // main + Storyteller: seashell veil, others: navy
-      }
+      if (!p.covers) return;
+      p.sec.classList.toggle("is-covering", p.t < -0.001);
+      const v = clamp((vh - p.sec.getBoundingClientRect().top) / vh);
+      p.stage.style.setProperty("--draw", clamp(v / 0.3).toFixed(3));
+      p.stage.style.setProperty("--line", (v > 0 ? 1 - clamp((v - 0.85) / 0.15) : 0).toFixed(3));
     });
 
     this.pins.forEach(p => p.onFrame && p.onFrame(p.t, time, p));
@@ -248,8 +250,10 @@ const Flyers = {
   },
   measure() {
     this.list.forEach(f => {
+      f.el.style.fontSize = "";                              // measure at the header size
       f.w = f.el.offsetWidth; f.h = f.el.offsetHeight;
-      f.S = parseFloat(getComputedStyle(f.slot).fontSize) / parseFloat(getComputedStyle(f.el).fontSize);
+      f.big = parseFloat(getComputedStyle(f.slot).fontSize);
+      f.S = f.big / parseFloat(getComputedStyle(f.el).fontSize);
       f.pin = Engine.get(f.sec);
       const r = f.slot.getBoundingClientRect();
       f.y0 = Math.min(innerHeight * 0.3, r.top + scrollY + r.height / 2);
@@ -273,7 +277,14 @@ const Flyers = {
       const next = this.list[i + 1];
       if (next) o = clamp((next.sec.getBoundingClientRect().top - vh * 0.15) / (vh * 0.55));
       if (r.top > vh && e === 0) o = 0;
-      f.el.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${s})`;
+      if (e <= 0 || e >= 1) {   // at rest (centred or in the header): real font size, whole pixels, no layer → sharp
+        f.el.style.transform = `translate(${snap(x)}px, ${snap(y)}px)`;
+        f.el.style.fontSize = e <= 0 ? f.big + "px" : "";
+        f.el.style.willChange = "auto";
+      } else {                  // moving: scaled layer
+        f.el.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${s})`;
+        f.el.style.fontSize = f.el.style.willChange = "";
+      }
       f.el.style.color = mix(GRAY, NAVY, e);
       f.el.style.opacity = o;
       f.plus.style.opacity = 1 - e;
@@ -358,7 +369,8 @@ function initMain() {
   const solutions = $("#solutions");
   let nm = {}, cm = {};
   Engine.layoutHooks.push(() => {
-    nm = { w: name.offsetWidth, h: name.offsetHeight };
+    name.style.fontSize = "";
+    nm = { w: name.offsetWidth, h: name.offsetHeight, fs: parseFloat(getComputedStyle(name).fontSize) };
     cm = { w: cta.offsetWidth, h: cta.offsetHeight };
   });
   Engine.frameHooks.push(() => {
@@ -368,10 +380,13 @@ function initMain() {
     const ns = $(".hdr-slot-name").getBoundingClientRect();
     const S0 = (vw - pad * 2) / nm.w;
     if (e >= 1) {   // landed in the header: plain text at whole pixels (sharp edges)
-      name.style.transform = "none"; name.style.willChange = "auto";
+      name.style.transform = "none"; name.style.willChange = "auto"; name.style.fontSize = "";
       name.style.left = Math.round(ns.left) + "px"; name.style.top = Math.round(ns.top) + "px";
+    } else if (e <= 0) {   // resting big at the top: real font size instead of a scaled layer
+      name.style.transform = "none"; name.style.willChange = "auto"; name.style.fontSize = nm.fs * S0 + "px";
+      name.style.left = Math.round(pad) + "px"; name.style.top = Math.round(vh * 0.055) + "px";
     } else {
-      name.style.left = name.style.top = name.style.willChange = "";
+      name.style.left = name.style.top = name.style.willChange = name.style.fontSize = "";
       name.style.transform = `translate3d(${lerp(pad, ns.left, e)}px, ${lerp(vh * 0.055, ns.top, e)}px, 0) scale(${lerp(S0, 1, e)})`;
     }
     const cs = $(".hdr-slot-cta").getBoundingClientRect();
@@ -939,7 +954,7 @@ function initStoryWork(c, ci) {
     W.off = clamp(t * Engine.stepLen(), 0, Math.max(0, W.H - W.VH + innerHeight * 0.06));
     W.cur = REDUCED ? W.off : lerp(W.cur, W.off, 0.18);
     if (Math.abs(W.cur - W.off) < 0.3) W.cur = W.off;
-    track.style.transform = `translate3d(0, ${-W.cur}px, 0)`;
+    track.style.transform = `translate3d(0, ${-snap(W.cur)}px, 0)`;
   };
 
   // scroll the page so that an element of the gallery is near the top of the view
@@ -1071,7 +1086,7 @@ function initProject() {
   Engine.frameHooks.push(() => {
     if (!pin) return;
     const e = ease(clamp(pin.t / 0.85)), r = h1.getBoundingClientRect();
-    fly.style.transform = `translate3d(${lerp((innerWidth - w) / 2, r.left, e)}px, ${lerp((innerHeight - h) / 2, r.top, e)}px, 0)`;
+    fly.style.transform = `translate(${snap(lerp((innerWidth - w) / 2, r.left, e))}px, ${snap(lerp((innerHeight - h) / 2, r.top, e))}px)`;
     fly.style.color = mix(GRAY, NAVY, e);
     fly.firstChild.style.opacity = 1 - e;
     fly.style.visibility = e >= 1 ? "hidden" : "";       // hand over to the real title

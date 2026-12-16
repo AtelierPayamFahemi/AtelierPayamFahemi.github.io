@@ -319,12 +319,12 @@ body.hdr-nav .flyer-cta { opacity: 0; pointer-events: none; }
 .stage { position: relative; min-height: 100vh; min-height: 100svh; }
 @media (min-width: 900px) and (min-height: 560px) {
   .pin > .stage { position: sticky; top: 0; z-index: 1; height: 100vh; height: 100svh; overflow: hidden; background: var(--page-bg); transition: clip-path .5s var(--ease); }
-  /* cover transition: the page underneath dims (never the header strip) */
+  /* cover transition: navy line on the top edge of the rising page (the page underneath is untouched) */
   .pin > .stage::after {
-    content: ""; position: absolute; inset: var(--header-h) 0 0 0; z-index: 30;
-    background: var(--navy); opacity: var(--veil, 0); pointer-events: none;
+    content: ""; position: absolute; left: 0; right: 0; top: var(--header-h); height: 2px; z-index: 30;
+    background: var(--navy); transform: scaleX(var(--draw, 0)); transform-origin: 0 50%;
+    opacity: var(--line, 0); pointer-events: none;
   }
-  body.page-main .pin > .stage::after, body.page-story .pin > .stage::after { background: var(--seashell); }   /* main page + Storyteller: the old page fades away */
   /* the sliding page stops under the header: its top strip shows once it has arrived */
   .pin.is-covering > .stage { clip-path: inset(var(--header-h) 0 0 0); }
 }
@@ -880,7 +880,7 @@ body.page-project { --page-bg: var(--seashell); }
 .pj-num { font-family: var(--font-head); font-size: var(--fs-2); color: var(--gray); line-height: 1; }
 .pj-title { font-family: var(--font-head); font-weight: 400; font-size: var(--fs-1); line-height: .9; color: var(--navy); }
 .pj-tools { font-family: var(--font-head); font-size: var(--fs-2); color: var(--gray); line-height: 1; }
-.pj-fly { position: fixed; left: 0; top: 0; z-index: 55; width: max-content; pointer-events: none; will-change: transform;
+.pj-fly { position: fixed; left: 0; top: 0; z-index: 55; width: max-content; pointer-events: none;
   font-family: var(--font-head); font-size: var(--fs-1); line-height: .9; color: var(--gray); }
 .pj-fly .plus { position: absolute; right: 100%; top: 0; }
 .pj-embed { aspect-ratio: 16 / 9; }
