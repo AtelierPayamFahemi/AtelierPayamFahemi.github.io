@@ -113,9 +113,9 @@ const PROJECTS = [
     challenge: "Room data was scattered across multiple Revit schedules with no unified, printable output per room - coordinators had to manually compile information for each space.",
     solution: "A fully automated pipeline that generates one formatted A4 PDF for each room, using live data directly from the Revit model. Dynamo extracts the room information, while a Python node structures the data into an HTML file and saves it to a designated directory. The HTML files are then converted into individually formatted PDF sheets, creating a complete and automated room documentation workflow.",
     workflow: [
-      { title: "Step 1", text: "Describe the step.", image: "" },
-      { title: "Step 2", text: "Describe the step.", image: "" },
-      { title: "Step 3", text: "Describe the step.", image: "" }
+      { title: "Extract", text: "Dynamo collects every room in the model through All Elements of Category and reads its parameters live from Revit, so no manual schedule exports are needed.", image: "" },
+      { title: "Generate", text: "A Python node organises each room's data into a formatted HTML page and saves one file per room to a set folder.", image: "" },
+      { title: "Build", text: "Each HTML file is converted into its own formatted A4 PDF sheet, which gives a full set of room documentation ready to print or share.", image: "" }
     ]
   },
   {
@@ -126,9 +126,9 @@ const PROJECTS = [
     challenge: "Raw Revit renders are accurate in geometry but flat and lifeless, while traditional photorealistic visualization requires heavy software, long render times and extensive post-production for every view.",
     solution: "A three-step AI-assisted pipeline that keeps the BIM model as the single source of truth. A raw render is exported directly from Revit; in Photoshop, flat colour zones mark up the image as visual instructions for the AI - vegetation, landscape, paving and materials. The markup and a structured prompt are then given to ChatGPT, which generates the final photorealistic render while preserving the exact architecture, camera and proportions of the model.",
     workflow: [
-      { title: "Step 1", text: "Describe the step.", image: "" },
-      { title: "Step 2", text: "Describe the step.", image: "" },
-      { title: "Step 3", text: "Describe the step.", image: "" }
+      { title: "Export", text: "A raw render is exported straight from the Revit model. The BIM model remains the single source of truth for geometry, camera and proportions.", image: "" },
+      { title: "Mark up", text: "In Photoshop, flat colour zones are painted over the render as visual instructions for the AI. Each colour marks vegetation, landscape, paving or materials.", image: "" },
+      { title: "Generate", text: "The marked-up image and a structured prompt go to ChatGPT. It produces the final photorealistic render and keeps the exact architecture and viewpoint of the model.", image: "" }
     ]
   }
 ];
