@@ -272,7 +272,7 @@ const STORY = {
     {
       title: "STUDY ABROAD",
       roman: "III",
-      subtitle: "Studying abroad …",
+      subtitle: "Studying abroad opened the door, and BIM gave me the key.",
       items: [
         {
           icon: "storyteller/ch3-unipr.png", at: [19, 34], size: 5.6, motion: "spin",
@@ -285,8 +285,8 @@ const STORY = {
         },
         {
           label: "University projects!", at: [51, 18], motion: "draw",
-          title: "Project No.1",
-          text: "Description",
+          title: "University projects",
+          text: "Projects that show my ideas, and the logic I used to build knowledge around them.",
           see: {
             label: "+ See the projects",
             media: [
