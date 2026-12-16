@@ -262,7 +262,8 @@ const Flyers = {
     this.list.forEach((f, i) => {
       const r = f.slot.getBoundingClientRect();
       let p;
-      if (f.pin && f.pin.pinned) p = clamp(f.pin.t / 0.6);
+      if (f.slot.hasAttribute("data-docked")) p = 1;   // already in the header (project page)
+      else if (f.pin && f.pin.pinned) p = clamp(f.pin.t / 0.6);
       else p = clamp((f.y0 - (r.top + r.height / 2)) / (vh * 0.2));
       const e = ease(p);
       const x = lerp(r.left, a.left - f.w, e);
@@ -1031,11 +1032,10 @@ function initProject() {
   const i = Math.max(0, PROJECTS.findIndex(p => p.id === id));
   const p = PROJECTS[i], next = PROJECTS[(i + 1) % PROJECTS.length];
   document.title = `${p.id} | ${p.title} — ${SITE.name}`;
-  const slot = $(".pj-intro .sec-title"); if (slot) slot.dataset.title = `${p.id} | ${p.title}`;   // flying title = this project
   $("#project").innerHTML = html`
     <header class="pj-hero">
       <p class="pj-num rv" data-reveal>${p.id} / ${String(PROJECTS.length).padStart(2, "0")}</p>
-      <h1 class="pj-title rv" data-reveal>${p.title}</h1>
+      <h1 class="pj-title">${p.title}</h1>
       <p class="pj-tools rv" data-reveal>${p.tools}</p>
     </header>
     <div class="kp-embed pj-embed rv" data-reveal data-embed="${p.embed || ""}"></div>
@@ -1054,6 +1054,30 @@ function initProject() {
     </nav>
     <p class="pj-foot">${SITE.copyright}</p>`;
   loadEmbeds($("#project"));
+
+  // KEY PROJECTS waits in the header; the project title starts in the middle
+  // of the screen and glides up into its place while the page rises under it
+  const sec = $(".pj-intro"), slot = $(".sec-title", sec), h1 = $(".pj-title"), main = $("#project");
+  const sides = $$(".pj-num, .pj-tools", main);           // number + tools appear as the title lands
+  slot.dataset.docked = "";
+  const fly = make(`<div class="pj-fly" aria-hidden="true"><span class="plus">+&nbsp;</span>${p.title}</div>`);
+  document.body.appendChild(fly);
+  let pin = null, w = 0, h = 0;
+  Engine.layoutHooks.push(() => {
+    main.style.marginTop = -innerHeight + "px";         // the page arrives exactly when the intro ends
+    fly.style.maxWidth = h1.offsetWidth + "px";          // same line breaks as the real title
+    w = fly.offsetWidth; h = fly.offsetHeight; pin = Engine.get(sec);
+  });
+  Engine.frameHooks.push(() => {
+    if (!pin) return;
+    const e = ease(clamp(pin.t / 0.85)), r = h1.getBoundingClientRect();
+    fly.style.transform = `translate3d(${lerp((innerWidth - w) / 2, r.left, e)}px, ${lerp((innerHeight - h) / 2, r.top, e)}px, 0)`;
+    fly.style.color = mix(GRAY, NAVY, e);
+    fly.firstChild.style.opacity = 1 - e;
+    fly.style.visibility = e >= 1 ? "hidden" : "";       // hand over to the real title
+    h1.style.visibility = e >= 1 ? "" : "hidden";
+    sides.forEach(el => el.style.opacity = clamp((e - 0.6) / 0.4));
+  });
 }
 
 

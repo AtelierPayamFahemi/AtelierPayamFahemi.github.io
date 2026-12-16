@@ -874,12 +874,15 @@ body.page-story { --page-bg: var(--white); }
    40  PROJECT PAGE  ( "+ See the project" )
    ===================================================================== */
 body.page-project { --page-bg: var(--seashell); }
-.pj { padding: 0 var(--pad) 3rem; }
+.pj { padding: 0 var(--pad) 3rem; position: relative; z-index: 2; }   /* rises over the title stage */
 
 .pj-hero { padding: calc(var(--header-h) + 4vh) 0 4vh; display: grid; gap: .6rem; }
 .pj-num { font-family: var(--font-head); font-size: var(--fs-2); color: var(--gray); line-height: 1; }
 .pj-title { font-family: var(--font-head); font-weight: 400; font-size: var(--fs-1); line-height: .9; color: var(--navy); }
 .pj-tools { font-family: var(--font-head); font-size: var(--fs-2); color: var(--gray); line-height: 1; }
+.pj-fly { position: fixed; left: 0; top: 0; z-index: 55; width: max-content; pointer-events: none; will-change: transform;
+  font-family: var(--font-head); font-size: var(--fs-1); line-height: .9; color: var(--gray); }
+.pj-fly .plus { position: absolute; right: 100%; top: 0; }
 .pj-embed { aspect-ratio: 16 / 9; }
 .pj-cols { display: grid; gap: 2rem; padding: 6vh 0; }
 .pj-cols h2, .pj-flow h2 { font-size: var(--fs-3); font-weight: 700; margin-bottom: .7rem; }
