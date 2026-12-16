@@ -1031,6 +1031,7 @@ function initProject() {
   const i = Math.max(0, PROJECTS.findIndex(p => p.id === id));
   const p = PROJECTS[i], next = PROJECTS[(i + 1) % PROJECTS.length];
   document.title = `${p.id} | ${p.title} — ${SITE.name}`;
+  const slot = $(".pj-intro .sec-title"); if (slot) slot.dataset.title = `${p.id} | ${p.title}`;   // flying title = this project
   $("#project").innerHTML = html`
     <header class="pj-hero">
       <p class="pj-num rv" data-reveal>${p.id} / ${String(PROJECTS.length).padStart(2, "0")}</p>
