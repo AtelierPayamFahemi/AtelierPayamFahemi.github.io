@@ -387,17 +387,17 @@ const STORY = {
         {
           project: "Vercelli Hospital", year: "2025", firm: "ATIProject", role: "Architect / BIM coordinator",
           image: "storyteller/ch4-05-vercelli-hospital.jpg", size: "L", side: "right",
-          text: "Write the project description here."
+          text: "The project presented a high level of complexity, as it involved the expansion of an existing hospital and the integration of new facilities with operational healthcare buildings.Working on such a challenging project taught me the importance of precision, consistency, and attention to detail, particularly when collaborating with a demanding and highly engaged client. It reinforced the value of clear communication, rigorous coordination, and structured information management throughout the project lifecycle. As BIM Coordinator, I was responsible for managing and coordinating the project within a fully BIM-based environment, following the high standards and methodologies established by the organization. Through multidisciplinary coordination, model management, and quality control processes, I contributed to ensuring that information remained reliable, consistent, and aligned with project objectives. Looking back, this project significantly strengthened my coordination skills and deepened my understanding of how BIM can support the delivery of complex healthcare facilities, where accuracy and collaboration are critical to success."
         },
         {
           project: "Richard Tower", year: "2025", firm: "CEAS", role: "Architect / BIM coordinator",
           image: "storyteller/ch4-06-richard-tower.jpg", size: "S", side: "left",
-          text: "Write the project description here."
+          text: "As part of my responsibilities at CEAS, I was entrusted with the role of BIM Coordinator during the construction phase of this shell-and-core project designed by PIUARCH. It was an extraordinary experience working alongside a highly experienced Project Architect, from whom I gained valuable insights into construction-phase BIM management, coordination, and project delivery."
         },
         {
           project: "Ivory Office", year: "2025", firm: "CEAS", role: "Architect / BIM coordinator",
           image: "storyteller/ch4-07-ivory-office.jpg", size: "M", side: "right",
-          text: "Write the project description here."
+          text: "As part of my responsibilities at CEAS, I was entrusted with the role of BIM Coordinator during the construction phase of this shell-and-core project designed by PIUARCH. It was an extraordinary experience working alongside a highly experienced Project Architect, from whom I gained valuable insights into construction-phase BIM management, coordination, and project delivery."
         },
         { quote: "I developed and implemented <b>company-wide BIM standards</b>, templates, and workflows." },
         {
