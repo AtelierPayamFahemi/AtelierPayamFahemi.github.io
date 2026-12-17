@@ -153,7 +153,7 @@ const CERTIFICATES = [
     text: "Demonstrates knowledge and complete mastery of the fundamentals of OpenBIM.",
     hours: "16 h",
     issuer: "BuildingSMART International",
-    year: "0000",
+    year: "2025",
     image: "CERTIFICATE_BIM Foundation"
   },
   {
