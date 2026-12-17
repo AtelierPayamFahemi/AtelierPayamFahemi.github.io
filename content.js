@@ -369,21 +369,21 @@ const STORY = {
         {
           project: "Scialoia School Campus", year: "2022", firm: "ATIProject", role: "Architect / BIM specialist",
           image: "storyteller/ch4-02-scialoia-school.jpg", size: "M", side: "right",
-          text: "Write the project description here."
+          text: "Continuing my journey at ATIProject, I had the opportunity to become involved in the parametric modeling of complex façade systems in Revit. Although my time on the project was relatively short, it was an incredibly valuable learning experience. Working closely with project architects and BIM managers exposed me to advanced design methodologies, coordination workflows, and the practical application of parametric thinking in architecture. It was a formative experience that broadened my understanding of how digital tools can support both design intent and project delivery."
         },
         { quote: "Joining the dynamic environment of <b>ATIProject</b> was a turning point in my career." },
         {
           project: "United Nations Office at Geneva – Conference Hall", year: "2023", firm: "ATIProject", role: "Architect / BIM specialist",
           image: "storyteller/ch4-03-unog-conference-hall.jpg", size: "M", side: "left",
           more: ["storyteller/ch4-03-unog-site-visit.jpg"],
-          text: "Write the project description here."
+          text: "Continuing the main UNOG project, the same story of complexity and challenge unfolded here. The dismantling of the office tower, façade renovation, and enhancement of fire protection systems were among the core activities of this phase. Working on a heritage asset of such scale required a high level of coordination between design teams, contractors, and stakeholders, while ensuring compliance with strict operational and preservation requirements. All activities were supported through BIM methodologies and digital tools, enabling effective coordination, information management, construction planning, and progress tracking throughout the project lifecycle. In parallel, I was involved in site survey and field verification activities using Dalux, helping bridge the gap between digital models and on-site conditions. This experience further strengthened my understanding of how BIM can connect design intent, construction reality, and asset information within complex renovation projects."
         },
         {
           project: "Stamira Residential Complex", year: "2024", firm: "ATIProject", role: "Architect / BIM coordinator",
           image: "storyteller/ch4-04-stamira-residential.jpg", size: "L", side: "center",
-          text: "Write the project description here."
+          text: "This project marked the beginning of my journey as a BIM Coordinator. It was a significant step forward in my career, transitioning from a technical BIM role to one focused on leadership, coordination, and information management. The experience challenged me to look beyond modeling and understand how people, processes, and technology come together to deliver successful projects."
         },
-        { quote: "I was entrusted with the role of <b>BIM Coordinator</b> for this important <b>hospital project in Vercelli</b>, a significant milestone in my professional development." },
+        { quote: "I was entrusted with the role of <b>BIM Coordinator</b> for this important <b>hospital project in Vercelli</b>." },
         {
           project: "Vercelli Hospital", year: "2025", firm: "ATIProject", role: "Architect / BIM coordinator",
           image: "storyteller/ch4-05-vercelli-hospital.jpg", size: "L", side: "right",
