@@ -26,6 +26,7 @@ const $  = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp  = (a, b, t) => a + (b - a) * t;
+const snap  = v => Math.round(v * devicePixelRatio) / devicePixelRatio;   // whole device pixels → sharp text
 const smooth = t => t * t * (3 - 2 * t);
 const ease = t => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const DESK = window.matchMedia("(min-width: 900px) and (min-height: 560px)");
@@ -159,7 +160,7 @@ const Engine = {
       p.sec.style.height = p.pinned ? (vh + p.steps * L + (p.coveredBy ? vh : 0)) + "px" : "";
       p.sec.style.marginTop = p.covers ? -vh + "px" : "";
       p.sec.classList.remove("is-covering");
-      p.stage.style.setProperty("--veil", 0);
+      p.stage.style.setProperty("--draw", 0); p.stage.style.setProperty("--line", 0);
     });
     this.pins.forEach(p => {
       p.top = p.sec.getBoundingClientRect().top + scrollY; p.step = null;
@@ -201,13 +202,14 @@ const Engine = {
       else if (r.top > vh) el.classList.remove("is-on");
     });
 
-    // cover transition: hide the sliding page's top strip until it arrives, dim the page underneath
+    // cover transition: the page underneath stays as it is; the rising page carries a navy line
+    // on its top edge that draws left → right, rides up with it and fades as it arrives under the header
     this.pins.forEach(p => {
-      if (p.covers) p.sec.classList.toggle("is-covering", p.t < -0.001);
-      if (p.coveredBy) {
-        const v = clamp((vh - p.coveredBy.sec.getBoundingClientRect().top) / vh);
-        p.stage.style.setProperty("--veil", (v * (page === "main" || page === "story" ? 0.6 : 0.25)).toFixed(3));   // main + Storyteller: seashell veil, others: navy
-      }
+      if (!p.covers) return;
+      p.sec.classList.toggle("is-covering", p.t < -0.001);
+      const v = clamp((vh - p.sec.getBoundingClientRect().top) / vh);
+      p.stage.style.setProperty("--draw", clamp(v / 0.3).toFixed(3));
+      p.stage.style.setProperty("--line", (v > 0 ? 1 - clamp((v - 0.85) / 0.15) : 0).toFixed(3));
     });
 
     this.pins.forEach(p => p.onFrame && p.onFrame(p.t, time, p));
@@ -233,6 +235,7 @@ const Engine = {
    ===================================================================== */
 const GRAY = [171, 171, 171], NAVY = [0, 45, 85];
 const mix = (a, b, t) => `rgb(${a.map((v, i) => Math.round(lerp(v, b[i], t))).join(" ")})`;
+const GRAY_A = a => `rgb(171 171 171 / ${a.toFixed(3)})`;
 const Flyers = {
   list: [],
   init() {
@@ -273,10 +276,10 @@ const Flyers = {
       const next = this.list[i + 1];
       if (next) o = clamp((next.sec.getBoundingClientRect().top - vh * 0.15) / (vh * 0.55));
       if (r.top > vh && e === 0) o = 0;
-      f.el.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${s})`;
-      f.el.style.color = mix(GRAY, NAVY, e);
-      f.el.style.opacity = o;
-      f.plus.style.opacity = 1 - e;
+      // 2D transform on whole pixels, no GPU layer: the text is redrawn sharp in every frame
+      f.el.style.transform = `translate(${snap(x)}px, ${snap(y)}px) scale(${s})`;
+      f.el.style.color = mix(GRAY, NAVY, e).replace(")", ` / ${o.toFixed(3)})`);   // colour fades keep the text sharp
+      f.plus.style.color = GRAY_A(o * (1 - e));
     });
   }
 };
@@ -367,15 +370,10 @@ function initMain() {
     const e = ease(clamp(scrollY / (vh * 0.7)));
     const ns = $(".hdr-slot-name").getBoundingClientRect();
     const S0 = (vw - pad * 2) / nm.w;
-    if (e >= 1) {   // landed in the header: plain text at whole pixels (sharp edges)
-      name.style.transform = "none"; name.style.willChange = "auto";
-      name.style.left = Math.round(ns.left) + "px"; name.style.top = Math.round(ns.top) + "px";
-    } else {
-      name.style.left = name.style.top = name.style.willChange = "";
-      name.style.transform = `translate3d(${lerp(pad, ns.left, e)}px, ${lerp(vh * 0.055, ns.top, e)}px, 0) scale(${lerp(S0, 1, e)})`;
-    }
+    // 2D transform on whole pixels, no GPU layer: sharp at every moment, no switch when it lands
+    name.style.transform = `translate(${snap(lerp(pad, ns.left, e))}px, ${snap(lerp(vh * 0.055, ns.top, e))}px) scale(${lerp(S0, 1, e)})`;
     const cs = $(".hdr-slot-cta").getBoundingClientRect();
-    cta.style.transform = `translate3d(${lerp(vw - pad - cm.w, cs.left, e)}px, ${lerp(vh * 0.9 - cm.h, cs.top, e)}px, 0)`;
+    cta.style.transform = `translate(${snap(lerp(vw - pad - cm.w, cs.left, e))}px, ${snap(lerp(vh * 0.9 - cm.h, cs.top, e))}px)`;
 
     const nav = solutions.getBoundingClientRect().top < vh * 0.55;
     document.body.classList.toggle("hdr-nav", nav);
@@ -751,7 +749,12 @@ function initStoryChapter(c, ci) {
   const its = c.items.map((it, k) => ({ it, el: icons[k], tx: texts[k], w0: 0, h0: 0 }));
   let F = { w: 1, h: 1 }, state = -2;
 
-  const place = (o, x, y, s) => { o.el.style.transform = `translate(${x}px, ${y}px) scale(${s})`; };
+  const place = (o, x, y, s) => {
+    if (o.it.label) {   // word icons: position + font size, so the words are never a scaled layer (stay sharp)
+      o.el.style.left = snap(x) + "px"; o.el.style.top = snap(y) + "px";
+      $(".st-label", o.el).style.fontSize = `calc(var(--fs-3) * ${s})`;
+    } else o.el.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
+  };
   const render = (step) => {
     if (!isDesk()) return;
     const vw = innerWidth, active = step - 1, n = its.length;
@@ -781,7 +784,8 @@ function initStoryChapter(c, ci) {
   const layout = () => {
     const vw = innerWidth;
     if (!isDesk()) {   // phones: simple vertical sequence
-      its.forEach(o => { o.el.style.transform = ""; o.el.style.width = ""; o.tx.style.top = ""; });
+      its.forEach(o => { o.el.style.transform = o.el.style.left = o.el.style.top = ""; o.el.style.width = ""; o.tx.style.top = "";
+        const l = $(".st-label", o.el); if (l) l.style.fontSize = ""; });
       return;
     }
     F = { w: field.clientWidth, h: field.clientHeight };
@@ -892,7 +896,7 @@ function initStoryWork(c, ci) {
       t.style.width = w + "px"; $(".chw-img", it).style.height = w * ar + "px";
       return { t, w, h: w * ar + $("figcaption", t).offsetHeight };   // target height, not the animating one
     };
-    const put = (el, x, y) => { el.style.transform = `translate(${x}px, ${y}px)`; };
+    const put = (el, x, y) => { el.style.left = snap(x) + "px"; el.style.top = snap(y) + "px"; };   // paint-only move: text stays sharp
     // rows: a "left" followed by a "right" make one row; quotes and others are single rows
     const g = c.gallery, rows = [];
     for (let i = 0; i < g.length; i++) {
@@ -945,7 +949,7 @@ function initStoryWork(c, ci) {
     W.off = clamp(t * Engine.stepLen(), 0, Math.max(0, W.H - W.VH + innerHeight * 0.06));
     W.cur = REDUCED ? W.off : lerp(W.cur, W.off, 0.18);
     if (Math.abs(W.cur - W.off) < 0.3) W.cur = W.off;
-    track.style.transform = `translate3d(0, ${-W.cur}px, 0)`;
+    track.style.transform = `translate3d(0, ${-snap(W.cur)}px, 0)`;
   };
 
   // scroll the page so that an element of the gallery is near the top of the view
@@ -1077,12 +1081,12 @@ function initProject() {
   Engine.frameHooks.push(() => {
     if (!pin) return;
     const e = ease(clamp(pin.t / 0.85)), r = h1.getBoundingClientRect();
-    fly.style.transform = `translate3d(${lerp((innerWidth - w) / 2, r.left, e)}px, ${lerp((innerHeight - h) / 2, r.top, e)}px, 0)`;
+    fly.style.transform = `translate(${snap(lerp((innerWidth - w) / 2, r.left, e))}px, ${snap(lerp((innerHeight - h) / 2, r.top, e))}px)`;
     fly.style.color = mix(GRAY, NAVY, e);
     fly.firstChild.style.opacity = 1 - e;
     fly.style.visibility = e >= 1 ? "hidden" : "";       // hand over to the real title
     h1.style.visibility = e >= 1 ? "" : "hidden";
-    sides.forEach(el => el.style.opacity = clamp((e - 0.6) / 0.4));
+    sides.forEach(el => el.style.color = `rgb(171 171 171 / ${clamp((e - 0.6) / 0.4)})`);   // colour fade keeps the text sharp
   });
 }
 
