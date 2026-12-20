@@ -690,6 +690,7 @@ body.page-story { --page-bg: var(--white); }
 .chs-icon img { width: min(30vw, 130px); height: auto; }
 .chs-text { display: grid; gap: .45rem; align-content: start; transition: clip-path var(--t-curtain) var(--ease-curtain); }
 .chs-text:not(.is-on) { clip-path: inset(100% 0 0 0); }
+.chs-text.is-swapped > :not([data-mt]):not([data-mx]) { display: none; }   /* gallery open: only the image's title + description */
 .chs-end { display: grid; gap: .2rem; justify-items: start; }
 @media not all and (min-width: 900px) and (min-height: 560px) {
   .chs-icon.is-label + .chs-text .st-heading { display: none; }   /* the word-icon already says it */

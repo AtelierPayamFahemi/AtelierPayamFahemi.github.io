@@ -836,10 +836,11 @@ const StMedia = {
       else if (k === "video") inner = `<video src="${encodeURI(src)}" controls playsinline></video>`;
       else inner = `<iframe src="${ytEmbed(e.src)}" title="Video" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
       if (e.text && !tgt) inner = `<div class="chs-media-card">${inner}<p>${e.text}</p></div>`;   // nowhere to write it: image + text together
-      else if (this.tx && (e.title || e.text)) {
-        if (e.title && $("[data-mt]", this.tx)) $("[data-mt]", this.tx).innerHTML = e.title;
-        if (e.text && $("[data-mx]", this.tx)) $("[data-mx]", this.tx).innerHTML = e.text;
-      }
+      else if (this.tx && (e.title || e.text)) {   // the image's own title + description replace the whole text block
+        if ($("[data-mt]", this.tx)) $("[data-mt]", this.tx).innerHTML = e.title || "";
+        if (tgt) tgt.innerHTML = e.text || "";
+        this.tx.classList.add("is-swapped");
+      } else if (this.tx) this.tx.classList.remove("is-swapped");
     }
     view.innerHTML = inner;
     const many = list.length > 1;
@@ -853,6 +854,7 @@ const StMedia = {
     box.classList.remove("is-open"); box.setAttribute("aria-hidden", "true");
     this.sec.classList.remove("is-media");
     const v = $(".chs-media-view", box); setTimeout(() => { if (!box.classList.contains("is-open")) v.innerHTML = ""; }, 700);
+    if (this.tx) this.tx.classList.remove("is-swapped");
     if (this.tx && this.orig) {
       if (this.orig.t !== undefined && $("[data-mt]", this.tx)) $("[data-mt]", this.tx).innerHTML = this.orig.t;
       if (this.orig.x !== undefined && $("[data-mx]", this.tx)) $("[data-mx]", this.tx).innerHTML = this.orig.x;
