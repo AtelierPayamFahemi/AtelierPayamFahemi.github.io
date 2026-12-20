@@ -281,7 +281,33 @@ const STORY = {
           text: "I graduated from <b>University of Parma</b>.",
           small: "University of Parma, Department of<br>Civil Engineering &amp; Architecture",
           grade: { score: "108", of: "110" },
-          see: { label: "+ See thesis", media: [] }
+          see: { 
+             label: "+ See thesis",
+             media: [
+               { src: "storyteller/ch3-uni-thesis-02-1.jpg", title: "Palais des Nations, Geneva", text: "The largest United Nations site in Europe, built in 1929–1938 and now under a BIM-based renovation. What follows is a snapshot of my thesis workflow, from the BIM model to an interactive dashboard." },
+               { src: "storyteller/ch3-uni-thesis-02-2.jpg", title: "Building AC – The Case Study", text: "Part of the historic compound, chosen to test the thesis workflow on real model data." },
+               { src: "storyteller/ch3-uni-thesis-02-3.html", title: "The Tools", text: "Revit, Graitec PowerPack, Excel and Power BI, linked in one cycle. Data flows both ways between the model and the analysis." },
+               { src: "storyteller/ch3-uni-thesis-02-4.jpg", title: "Workflow in Four Phases", text: "Defining the data, preparing Revit, mapping the room shapes in Synoptic Designer, then interactive visual analysis in Power BI." },
+               { src: "storyteller/ch3-uni-thesis-02-5.jpg", title: "Workflow Chart", text: "Parameters and plans are prepared in Revit, exported as linked Excel sheets and room shapes, then joined in Power BI tables, charts and interactive plans." },
+               { src: "storyteller/ch3-uni-thesis-02-6.jpg", title: "Phase 1 – Shared Parameters", text: "FMS parameters for ceiling, floor and wall materials and colours, filled in through Revit schedules. A coded naming system (e.g. AC-CM-02-Beadboard Ceiling) keeps every value traceable." },
+               { src: "storyteller/ch3-uni-thesis-02-7.jpg", title: "Phase 2 – Room Views", text: "Views in which everything is hidden except the room boundaries, ready to become selectable shapes." },
+               { src: "storyteller/ch3-uni-thesis-02-8.png", title: "Phase 2 – Dynamo Script", text: "Converts room boundaries into filled regions, so each room can be exported as an image and selected one by one." },
+               { src: "storyteller/ch3-uni-thesis-02-9.jpg", title: "Phase 2 – Filled Regions in Revit", text: "Every room becomes a filled region carrying its own data, linked to Excel through Graitec PowerPack, with updates in both directions." },
+               { src: "storyteller/ch3-uni-thesis-02-10.jpg", title: "Phase 3 – Synoptic Designer", text: "The plan images are imported and each shape is given a room number, so Power BI can recognise every room." },
+               { src: "storyteller/ch3-uni-thesis-02-11.jpg", title: "Phase 4 – Project Info Dashboard", text: "One page combining a room table, interactive plans of Basement 1 and Level 03, filters and charts." },
+               { src: "storyteller/ch3-uni-thesis-02-12.jpg", title: "Filtering – Generators in the Basement", text: "Selecting the basement and the generator rooms shows at once where they are (A.07, A.09) and which activities apply to them." },
+               { src: "storyteller/ch3-uni-thesis-02-13.jpg", title: "Filtering – Activities on Level 03", text: "Rooms involving ARC + MEP works turn orange; rooms without those activities turn black." },
+               { src: "storyteller/ch3-uni-thesis-02-14.jpg", title: "Filtering – MEP Only", text: "Narrowing down to MEP activities isolates the four rooms concerned, on the plan and in the table." },
+               { src: "storyteller/ch3-uni-thesis-02-15.jpg", title: "Filtering – A Single Room", text: "One click on a room (T.A2-1) highlights it on the plan and shows its function and activity." },
+               { src: "storyteller/ch3-uni-thesis-02-16.jpg", title: "FMS Attributes Dashboard", text: "Ceiling, floor and wall materials and colours for every room, with areas in m², to find and track each finish in the as-built model." },
+               { src: "storyteller/ch3-uni-thesis-02-17.jpg", title: "Room CV-A3-C8 – Finishes and Areas", text: "Selecting a room shows its ceiling and floor materials and their areas, which tells you what will be needed for future maintenance." },
+               { src: "storyteller/ch3-uni-thesis-02-18.jpg", title: "Wall Colours per Room", text: "North, south, east and west wall colours for each room, coded by RAL number, with a chart of how often each colour is used." },
+               { src: "storyteller/ch3-uni-thesis-02-19.jpg", title: "Filtering – Technology Room A.310", text: "Selecting a row in the table highlights the room and its wall finishes across the whole dashboard." },
+               { src: "storyteller/ch3-uni-thesis-02-20.jpg", title: "Room C.045 – Basement 1", text: "A beadboard ceiling and an industrial floor coating, located on the plan and measured in m²." },
+               { src: "storyteller/ch3-uni-thesis-02-21.jpg", title: "Electrical Equipment – Cost per Year", text: "A bar chart of yearly replacement and repair costs, next to each component's manufacturer, serial number, location and maintenance guide." },
+               { src: "storyteller/ch3-uni-thesis-02-22.jpg", title: "Filtering – Photovoltaic Panel", text: "Selecting one component shows all its data and its maintenance costs over the years." }
+            ]
+          }
         },
         {
           label: "University projects!", at: [51, 18], motion: "draw",
