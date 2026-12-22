@@ -284,7 +284,7 @@ const STORY = {
           see: { 
              label: "+ See thesis",
              media: [
-               { src: "storyteller/ch3-uni-thesis-01-1.jpg", title: "Title", text: "Text"},
+               { src: "storyteller/ch3-uni-thesis-01-1.png", title: "Title", text: "Text"},
                { src: "storyteller/ch3-uni-thesis-01-2.jpg", title: "Title", text: "Text"},
                { src: "storyteller/ch3-uni-thesis-01-3.jpg", title: "Title", text: "Text"},
                { src: "storyteller/ch3-uni-thesis-01-4.jpg", title: "Title", text: "Text"},
@@ -305,7 +305,15 @@ const STORY = {
                { src: "storyteller/ch3-uni-thesis-01-19.jpg", title: "Title", text: "Text"},
                { src: "storyteller/ch3-uni-thesis-01-20.jpg", title: "Title", text: "Text"},
                { src: "storyteller/ch3-uni-thesis-01-21.jpg", title: "Title", text: "Text"},
-               { src: "storyteller/ch3-uni-thesis-01-22.jpg", Title: "Title", text: "Text"}
+               { src: "storyteller/ch3-uni-thesis-01-22.jpg", Title: "Title", text: "Text"},
+               { src: "storyteller/ch3-uni-thesis-01-23.jpg", Title: "Title", text: "Text"},
+               { src: "storyteller/ch3-uni-thesis-01-24.png", Title: "Title", text: "Text"},
+               { src: "storyteller/ch3-uni-thesis-01-25.jpg", Title: "Title", text: "Text"},
+               { src: "storyteller/ch3-uni-thesis-01-26.jpg", Title: "Title", text: "Text"},
+               { src: "storyteller/ch3-uni-thesis-01-27.jpg", Title: "Title", text: "Text"},
+               { src: "storyteller/ch3-uni-thesis-01-28.png", Title: "Title", text: "Text"},
+               { src: "storyteller/ch3-uni-thesis-01-29.jpg", Title: "Title", text: "Text"},
+               { src: "storyteller/ch3-uni-thesis-01-30.jpg", Title: "Title", text: "Text"}
             ]
           }
         },
