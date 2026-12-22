@@ -605,6 +605,21 @@ const seeBtn = (see, ci, k) => {
   return plusLink(see.label, `data-see="${ST.media.length - 1}"`);
 };
 
+/* workshop "+ See": the image and the description open right under the link, pushing the next one down */
+const checkMore = see => {
+  if (!see) return "";
+  const pics = (see.media || []).map(m => typeof m === "string" ? m : m.src);
+  return plusLink(see.label, "data-more") +
+    `<div class="st-more"><div>${pics.map(s => img(s, "st-more-img", "")).join("")}${see.text ? `<p>${see.text}</p>` : ""}</div></div>`;
+};
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-more]"); if (!b) return;
+  e.preventDefault();
+  const li = b.closest("li"), open = !li.classList.contains("is-open");
+  $$(".st-checks li.is-open", li.parentNode).forEach(x => x.classList.remove("is-open"));   // one at a time
+  li.classList.toggle("is-open", open);
+});
+
 /* ---------- 30.1 BUILD ---------- */
 function stItemText(it, ci, k) {
   return html`
@@ -616,7 +631,7 @@ function stItemText(it, ci, k) {
     ${it.lines ? `<ul class="st-lines">${it.lines.map(l => `<li>${l}</li>`).join("")}</ul>` : ""}
     ${it.checks ? `<ul class="st-checks">${it.checks.map(c => html`
       <li>${img("storyteller/ch3-checkmark.png", "st-check", "done")}
-        <div><p><b>${c.title}</b></p><p>${c.text || ""}</p>${seeBtn(c.see, ci, k)}</div></li>`).join("")}</ul>` : ""}
+        <div><p><b>${c.title}</b></p><p>${c.text || ""}</p>${checkMore(c.see)}</div></li>`).join("")}</ul>` : ""}
     ${it.grade ? `<p class="st-grade"><b>${it.grade.score}</b>/${it.grade.of}${img("storyteller/ch3-grade-icon.png", "", "")}</p>` : ""}
     ${it.see ? seeBtn(it.see, ci, k) : ""}
     ${it.link ? `<a class="st-ext" ${linkAttrs(it.link.url)} aria-label="Open">${ICON.ne}</a>` : ""}`;

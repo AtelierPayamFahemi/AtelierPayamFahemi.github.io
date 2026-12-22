@@ -768,6 +768,20 @@ body.page-story { --page-bg: var(--white); }
 .st-checks li { display: grid; grid-template-columns: 26px 1fr; gap: .7rem; align-items: start; }
 .st-checks li div { display: grid; gap: .2rem; justify-items: start; }
 .st-check { width: 26px; height: auto; }
+/* workshop "+ See": opens under the link and pushes the next workshop down */
+.st-more { display: grid; grid-template-rows: 0fr; width: 100%; transition: grid-template-rows .8s var(--ease-curtain); }
+.st-more > div { overflow: hidden; display: grid; gap: .6rem; align-content: start; clip-path: inset(0 0 100% 0); transition: clip-path .8s var(--ease-curtain); }
+.st-checks li.is-open .st-more { grid-template-rows: 1fr; }
+.st-checks li.is-open .st-more > div { clip-path: inset(0 0 0 0); padding-top: .5rem; }
+.st-more-img { width: 100%; max-width: 420px; max-height: 30vh; object-fit: contain; object-position: left top; }
+.st-more p { max-width: 46ch; color: var(--navy); line-height: 1.45; }
+@media (min-width: 900px) and (min-height: 560px) {   /* desktop: image and description side by side, so the block stays on screen */
+  .st-more { width: min(62vw, 980px); }   /* wider than the text column: uses the empty middle of the page */
+  .st-more > div:has(.st-more-img + p) { grid-template-columns: minmax(0, 300px) minmax(0, 64ch); gap: 1.4rem; }
+  .st-more > div:has(.st-more-img + p) .st-more-img { max-height: 46vh; }
+  .st-more > div:has(.st-more-img + p) p { max-width: none; }
+}
+.st-checks li.is-open [data-more] .p { transform: rotate(45deg); }   /* + turns into × while open */
 .st-grade { display: flex; align-items: center; gap: .5rem; color: var(--gray); margin-top: .4rem; }
 .st-grade b { color: var(--navy); }
 .st-grade img { width: 30px; height: auto; }
