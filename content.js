@@ -347,7 +347,7 @@ const STORY = {
           heading: "<b>Workshops!</b>",
           checks: [
             { title: "2018 – FLORENCE – WORKSHOP", text: "Design visual identities and narratives in architecture",
-              see: { label: "+ See more info", media: [] } },
+              see: { label: "+ See", media: ["storyteller/cha3-workshop-01.jpg"] } },
             { title: "2026 – COPENHAGEN – Workshop Henning Larsen at Ramboll’s", text: "AI for architects",
               see: { label: "+ See more info", text: "Thanks to L+Partners, I had the opportunity to participate in the “AI for Architecture” workshop organized by Henning Larsen at Ramboll’s headquarters in Copenhagen. The workshop, led by Nitsan Bartov, explored both the current and emerging applications of #ArtificialIntelligence in architecture, design, and digital workflows. What stood out most was not only the quality of the content, but also the openness in sharing knowledge. Rather than focusing solely on tools and use cases, the workshop emphasized the fundamental concepts behind AI—helping participants understand how to think with AI, not just how to use it. As someone working at the intersection of BIM, digital transformation, and architecture, it was inspiring to see how AI is beginning to reshape design processes, decision-making, and the way we interact with information throughout a project's lifecycle. A great opportunity to exchange ideas with professionals who are actively exploring the future of our industry through innovation, technology, and collaboration." } }
           ]
