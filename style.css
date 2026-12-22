@@ -621,7 +621,7 @@ body.page-certificates { --page-bg: var(--seashell); }
    30  STORYTELLER · INTRO & CHAPTER LIST   (white · gray · navy)
    ===================================================================== */
 body.page-story { --page-bg: var(--white); }
-.st-intro .stage { background: var(--seashell); }
+.st-intro .stage { background: var(--white); }
 .st-intro-panel {
   position: absolute; inset: var(--header-h) 0 0 0; background: var(--navy); color: var(--white);
   display: grid; place-content: center; text-align: center; gap: .6rem; padding: var(--pad);
@@ -837,7 +837,7 @@ body.page-story { --page-bg: var(--white); }
 .chw-view { padding: 1.5rem var(--pad) 3rem; }
 .chw-grid { display: grid; gap: 3rem; }
 .chw-item { display: grid; gap: 1rem; }
-.chw-img { overflow: hidden; background: var(--seashell); }
+.chw-img { overflow: hidden; background: var(--white); }
 .chw-img img { width: 100%; height: 100%; object-fit: cover; }
 .chw-tile figcaption { padding-top: .55rem; display: grid; gap: .1rem; justify-items: start; }
 .chw-name { font-weight: 700; text-transform: uppercase; color: var(--navy); letter-spacing: .01em; }
