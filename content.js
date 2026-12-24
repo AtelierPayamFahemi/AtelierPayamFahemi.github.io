@@ -452,7 +452,13 @@ const STORY = {
         {
           project: "Richard Tower", year: "2025", firm: "CEAS", role: "Architect / BIM coordinator",
           image: "storyteller/ch4-06-richard-tower.jpg", size: "S", side: "left",
-          text: "As part of my responsibilities at CEAS, I was entrusted with the role of BIM Coordinator during the construction phase of this shell-and-core project designed by PIUARCH. It was an extraordinary experience working alongside a highly experienced Project Architect, from whom I gained valuable insights into construction-phase BIM management, coordination, and project delivery."
+          text: "I joined CEAS as a BIM Coordinator within the BIM & Integrated Design Department, entering an environment characterized by a high level of expertise, professionalism, and collaboration. Working alongside experienced architects, engineers, and BIM professionals provided an exceptional opportunity for both technical and professional growth. In addition to my responsibilities as a BIM Coordinator, I was entrusted with supporting the implementation and development of BIM processes across the Integrated Design Department. This included contributing to the development of company-wide BIM standards, templates, workflows, and best practices aimed at improving consistency, quality, and efficiency across projects. One of the most valuable lessons from this experience was gaining a deeper understanding of how architecture and structural engineering complement each other within an integrated design approach. Being involved in the setup and management of BIM processes from a multidisciplinary perspective helped me appreciate BIM not only as a coordination tool, but as a framework for collaboration, information management, and design integration."
+          listTitle: "Skills acquired &amp; tools:",
+          list: [
+            "Remodeled the existing structure and developed the BIM model for the new façade system",
+            "Developed BIM models",
+            "Supported workflows using Dynamo",
+          ]
         },
         {
           project: "Ivory Office", year: "2025", firm: "CEAS", role: "Architect / BIM coordinator",
@@ -463,7 +469,14 @@ const STORY = {
         {
           project: "Dante St. Hotel", year: "2025", firm: "STARCHING", role: "Architect / BIM coordinator",
           image: "storyteller/ch4-08-dante-st-hotel.jpg", size: "XS", side: "left",
-          text: "Write the project description here."
+          text: "I was entrusted with the role of BIM Coordinator at STARCHING. Although my time within the BIM Department was relatively short, the experience proved to be highly valuable. Beyond the technical aspects, it provided important insights into professional collaboration and the dynamics of working within multidisciplinary teams. Most importantly, I learned that successful project delivery relies not only on technical expertise, but also on effective communication, trust, and strong interpersonal relationships."
+          listTitle: "Skills acquired &amp; tools:",
+          list: [
+            "Worked with RCP and point cloud remodeling with Revit",
+            "Worked on BIM project within a CDE (Autodesk Forma)",
+            "Managed complex Revit families",
+            "Evaluated project changes against the As-Is model, ensuring accurate tracking of modifications and alignment between existing conditions and updated design information",
+          ]
         },
         {
           project: "Avezzano Hospital", year: "2025", firm: "L+Partners", role: "Architect / BIM coordinator",
@@ -485,7 +498,7 @@ const STORY = {
       type: "today",
       lead: "Today I work at <b>L+Partners</b>",
       sub: "<b>Healthcare Building Design</b>",
-      big: "I am working on <b>BIM automation</b> &amp;<br><b>AI – Assisted workflows</b>",
+      big: "I am working on <b>BIM automation</b>, <b>pre-appointment and post-appointment BEP/</b> &amp;<br><b>AI – Assisted workflows</b>",
       closing: "THE JOURNEY CONTINUES"
     }
   ]
