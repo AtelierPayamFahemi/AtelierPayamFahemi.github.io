@@ -291,7 +291,7 @@ const STORY = {
                { src: "storyteller/ch3-uni-thesis-01-5.jpg", title: "Two Directions of Growth", text: "The Lubiana district grew along two directions: square to the Via Emilia (yellow) and along the Roman grid (orange)."},
                { src: "storyteller/ch3-uni-thesis-01-6.jpg", title: "The Via Emilia's Influence", text: "The buildings along the Roman road follow its direction, while the district behind them follows the centuriation."},
                { src: "storyteller/ch3-uni-thesis-01-7.jpg", title: "Extracted Pattern", text: "Two grids that differ by 8°, one from the Via Emilia and one from the centuriation, become the main concept, scaled down to fit the site."},
-               { src: "storyteller/ch3-uni-thesis-01-8.png", title: "Urban Open Spaces", text: "The parks, green areas, sports fields and parking around the study zone."},
+               { src: "storyteller/ch3-uni-thesis-01-8.jpg", title: "Urban Open Spaces", text: "The parks, green areas, sports fields and parking around the study zone."},
                { src: "storyteller/ch3-uni-thesis-01-9.jpg", title: "Urban Facilities", text: "Residential edges, mixed residential–commercial fronts and commercial areas around the site."},
                { src: "storyteller/ch3-uni-thesis-01-10.jpg", title: "Transit Linkages", text: "The suburban road of 1880, the Roman-age district road, and the neighbourhood and local streets that lead to the site."},
                { src: "storyteller/ch3-uni-thesis-01-11.jpg", title: "Sun Path", text: "Summer and winter solstice paths over the site, used to place and orient the buildings."},
@@ -305,15 +305,15 @@ const STORY = {
                { src: "storyteller/ch3-uni-thesis-01-19.jpg", title: "Placing the Buildings", text: "Eight separate buildings are placed where the two grids meet, to keep views open between them."},
                { src: "storyteller/ch3-uni-thesis-01-20.jpg", title: "Floors Rotated by 8°", text: "Alternate floors switch between the two grids, so each building twists by 8° as it rises."},
                { src: "storyteller/ch3-uni-thesis-01-21.jpg", title: "Visual Connection", text: "Gaps between and through the buildings keep long views open across the whole site."},
-               { src: "storyteller/ch3-uni-thesis-01-22.jpg", Title: "Connectivity", text: "Buildings grouped around the two axes create a sequence of public, semi-private and private spaces that link the site with the city."},
-               { src: "storyteller/ch3-uni-thesis-01-23.jpg", Title: "The Proposed Master Plan", text: "The city's master plan for the area (Pizzarotti), with green areas, playgrounds, squares and parking, which this project reworks."},
-               { src: "storyteller/ch3-uni-thesis-01-24.png", Title: "Mixed-Use Building", text: "A glass base with shops and commercial space, and offices and services on the floors above."},
-               { src: "storyteller/ch3-uni-thesis-01-25.jpg", Title: "Master Plan Organization", text: "Homes are grouped around a central courtyard, and a public square in the middle is open for the whole city to meet, rest and walk through."},
-               { src: "storyteller/ch3-uni-thesis-01-26.jpg", Title: "Environmental Sustainability", text: "The 8° rotation leaves room for more greenery, the façades are bioactive ceramic and channel glass, and rainwater is reused inside the buildings."},
-               { src: "storyteller/ch3-uni-thesis-01-27.jpg", Title: "Social Sustainability", text: "Spaces for every age group: playgrounds for children, skate areas for teenagers, and quiet public space and shared services for adults."},
-               { src: "storyteller/ch3-uni-thesis-01-28.png", Title: "The Residential Buildings", text: "Light façades with vertical fins and terraces, along a tree-lined street with a cycle path."},
-               { src: "storyteller/ch3-uni-thesis-01-29.jpg", Title: "Residential Building – First and Third Floor Plan", text: "Apartments arranged around a central stair and lift core, with private gardens on the ground floor."},
-               { src: "storyteller/ch3-uni-thesis-01-30.jpg", Title: "Flexible Apartments", text: "A 57 m² one-bedroom and an 80 m² two-bedroom unit, each with an extra flexible room for work, a baby or sport."}
+               { src: "storyteller/ch3-uni-thesis-01-22.jpg", title: "Connectivity", text: "Buildings grouped around the two axes create a sequence of public, semi-private and private spaces that link the site with the city."},
+               { src: "storyteller/ch3-uni-thesis-01-23.jpg", title: "The Proposed Master Plan", text: "The city's master plan for the area (Pizzarotti), with green areas, playgrounds, squares and parking, which this project reworks."},
+               { src: "storyteller/ch3-uni-thesis-01-24.png", title: "Mixed-Use Building", text: "A glass base with shops and commercial space, and offices and services on the floors above."},
+               { src: "storyteller/ch3-uni-thesis-01-25.jpg", title: "Master Plan Organization", text: "Homes are grouped around a central courtyard, and a public square in the middle is open for the whole city to meet, rest and walk through."},
+               { src: "storyteller/ch3-uni-thesis-01-26.jpg", title: "Environmental Sustainability", text: "The 8° rotation leaves room for more greenery, the façades are bioactive ceramic and channel glass, and rainwater is reused inside the buildings."},
+               { src: "storyteller/ch3-uni-thesis-01-27.jpg", title: "Social Sustainability", text: "Spaces for every age group: playgrounds for children, skate areas for teenagers, and quiet public space and shared services for adults."},
+               { src: "storyteller/ch3-uni-thesis-01-28.png", title: "The Residential Buildings", text: "Light façades with vertical fins and terraces, along a tree-lined street with a cycle path."},
+               { src: "storyteller/ch3-uni-thesis-01-29.jpg", title: "Residential Building – First and Third Floor Plan", text: "Apartments arranged around a central stair and lift core, with private gardens on the ground floor."},
+               { src: "storyteller/ch3-uni-thesis-01-30.jpg", title: "Flexible Apartments", text: "A 57 m² one-bedroom and an 80 m² two-bedroom unit, each with an extra flexible room for work, a baby or sport."}
             ]
           }
         },
