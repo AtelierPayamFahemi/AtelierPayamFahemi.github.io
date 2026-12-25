@@ -441,7 +441,7 @@ const STORY = {
         {
           project: "Stamira Residential Complex", year: "2024", firm: "ATIProject", role: "Architect / BIM coordinator",
           image: "storyteller/ch4-04-stamira-residential.jpg", size: "L", side: "center",
-          text: "This project marked the beginning of my journey as a BIM Coordinator. It was a significant step forward in my career, transitioning from a technical BIM role to one focused on leadership, coordination, and information management. The experience challenged me to look beyond modeling and understand how people, processes, and technology come together to deliver successful projects."
+          text: "This project marked the beginning of my journey as a BIM Coordinator. It was a significant step forward in my career, transitioning from a technical BIM role to one focused on leadership, coordination, and information management. The experience challenged me to look beyond modeling and understand how people, processes, and technology come together to deliver successful projects.",
           listTitle: "Skills acquired &amp; tools:",
           list: [
             "Set up BIM projects, coordinated workflows, and led teams",
@@ -457,7 +457,7 @@ const STORY = {
         {
           project: "Vercelli Hospital", year: "2025", firm: "ATIProject", role: "Architect / BIM coordinator",
           image: "storyteller/ch4-05-vercelli-hospital.jpg", size: "L", side: "right",
-          text: "The project presented a high level of complexity, as it involved the expansion of an existing hospital and the integration of new facilities with operational healthcare buildings.Working on such a challenging project taught me the importance of precision, consistency, and attention to detail, particularly when collaborating with a demanding and highly engaged client. It reinforced the value of clear communication, rigorous coordination, and structured information management throughout the project lifecycle. As BIM Coordinator, I was responsible for managing and coordinating the project within a fully BIM-based environment, following the high standards and methodologies established by the organization. Through multidisciplinary coordination, model management, and quality control processes, I contributed to ensuring that information remained reliable, consistent, and aligned with project objectives. Looking back, this project significantly strengthened my coordination skills and deepened my understanding of how BIM can support the delivery of complex healthcare facilities, where accuracy and collaboration are critical to success."
+          text: "The project presented a high level of complexity, as it involved the expansion of an existing hospital and the integration of new facilities with operational healthcare buildings.Working on such a challenging project taught me the importance of precision, consistency, and attention to detail, particularly when collaborating with a demanding and highly engaged client. It reinforced the value of clear communication, rigorous coordination, and structured information management throughout the project lifecycle. As BIM Coordinator, I was responsible for managing and coordinating the project within a fully BIM-based environment, following the high standards and methodologies established by the organization. Through multidisciplinary coordination, model management, and quality control processes, I contributed to ensuring that information remained reliable, consistent, and aligned with project objectives. Looking back, this project significantly strengthened my coordination skills and deepened my understanding of how BIM can support the delivery of complex healthcare facilities, where accuracy and collaboration are critical to success.",
           listTitle: "Skills acquired &amp; tools:",
           list: [
             "Set up BIM projects, coordinated workflows, and led teams",
@@ -503,7 +503,7 @@ const STORY = {
         {
           project: "Avezzano Hospital", year: "2025", firm: "L+Partners", role: "Architect / BIM coordinator",
           image: "storyteller/ch4-09-avezzano-hospital.jpg", size: "L", side: "center",
-          text: "Write the project description here."
+          text: "Write the project description here.",
           listTitle: "Skills acquired &amp; tools:",
           list: [
             "Developed post-appointment BEP",
