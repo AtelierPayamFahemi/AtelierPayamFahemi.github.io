@@ -487,7 +487,7 @@ const STORY = {
           image: "storyteller/ch4-07-ivory-office.jpg", size: "M", side: "right",
           text: "As part of my responsibilities at CEAS, I was entrusted with the role of BIM Coordinator during the construction phase of this shell-and-core project designed by PIUARCH. It was an extraordinary experience working alongside a highly experienced Project Architect, from whom I gained valuable insights into construction-phase BIM management, coordination, and project delivery."
         },
-        { quote: "I developed and implemented <b>company-wide BIM standards</b>, templates, and workflows." },
+        { quote: "In CEAS I developed and implemented <b>company-wide BIM standards</b>, templates, and workflows." },
         {
           project: "Dante St. Hotel", year: "2025", firm: "STARCHING", role: "Architect / BIM coordinator",
           image: "storyteller/ch4-08-dante-st-hotel.jpg", size: "XS", side: "left",
@@ -503,19 +503,20 @@ const STORY = {
         {
           project: "Avezzano Hospital", year: "2025", firm: "L+Partners", role: "Architect / BIM coordinator",
           image: "storyteller/ch4-09-avezzano-hospital.jpg", size: "L", side: "center",
-          text: "Write the project description here.",
+          text: "At L+Partners, one of my first responsibilities was developing and updating the Post-Appointment BIM Execution Plan (BEP). This involved reviewing the existing discipline models, identifying modelling issues, inconsistencies, and information gaps, and preparing the models for digital delivery, including IFC exports. Alongside this activity, I took the initiative to develop a standardised Pre-Appointment BEP template for tender projects. Based on the requirements set out in each Employer's Information Requirements (EIR), I prepared the pre-appointment BIM documentation for the various tenders the studio participated in. These tender opportunities covered different project stages, requiring me to adapt the BIM strategy, proposed workflows, information management procedures, and delivery requirements to the specific scope and expectations of each commission. This experience strengthened my understanding of BIM information management across different project stages, combining model quality assessment, digital delivery preparation, and the development of structured BIM processes for both ongoing projects and competitive tender submissions.",
           listTitle: "Skills acquired &amp; tools:",
           list: [
             "Developed post-appointment BEP",
             "Diagnosed BIM model's modeling problem and shortfalls",
             "Supported workflows using Dynamo",
             "Managed model health threshold and data consistency",
+            "Worked on tender projects and developed Pre-Appointment BEP",
           ]
         },
         {
           project: "Geneva Hospital", year: "2026", firm: "L+Partners", role: "Architect / BIM and Digital Information Manager",
           image: "storyteller/ch4-10-geneva-hospital.jpg", size: "M", side: "right",
-          text: "Write the project description here.",
+          text: "I prepared the models for the next design stage, verifying data consistency and information quality. I also developed custom rule sets for model and code checking, as well as clash matrices to support clash detection and coordination.",
           listTitle: "Skills acquired &amp; tools:",
           list: [
             "Set up BIM projects within a CDE",
