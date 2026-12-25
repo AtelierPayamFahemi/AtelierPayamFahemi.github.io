@@ -423,7 +423,7 @@ const STORY = {
             "Worked with Recap files and point cloud",
             "Oversaw technical documentation from detail design to execution",
             "Supported IFC exports and structured information delivery",
-            "Supported workflows using Dynamo"
+            "Supported workflows using Dynamo",
           ]
         },
         {
@@ -442,12 +442,34 @@ const STORY = {
           project: "Stamira Residential Complex", year: "2024", firm: "ATIProject", role: "Architect / BIM coordinator",
           image: "storyteller/ch4-04-stamira-residential.jpg", size: "L", side: "center",
           text: "This project marked the beginning of my journey as a BIM Coordinator. It was a significant step forward in my career, transitioning from a technical BIM role to one focused on leadership, coordination, and information management. The experience challenged me to look beyond modeling and understand how people, processes, and technology come together to deliver successful projects."
+          listTitle: "Skills acquired &amp; tools:",
+          list: [
+            "Set up BIM projects, coordinated workflows, and led teams",
+            "Set up BIM projects within a CDE",
+            "Coordinated interdisciplinary BIM workflows across architectural and engineering teams",
+            "Map Revit categories to IFC classes and configure IFC exports to project information requirements (EIR)",
+            "Managed workflow problems and digital glitches in authoring tools",
+            "Supported workflows using Dynamo",
+            "Used Navisworks for issue tracking and clash detection",
+          ]     
         },
         { quote: "I was entrusted with the role of <b>BIM Coordinator</b> for this important <b>hospital project in Vercelli</b>." },
         {
           project: "Vercelli Hospital", year: "2025", firm: "ATIProject", role: "Architect / BIM coordinator",
           image: "storyteller/ch4-05-vercelli-hospital.jpg", size: "L", side: "right",
           text: "The project presented a high level of complexity, as it involved the expansion of an existing hospital and the integration of new facilities with operational healthcare buildings.Working on such a challenging project taught me the importance of precision, consistency, and attention to detail, particularly when collaborating with a demanding and highly engaged client. It reinforced the value of clear communication, rigorous coordination, and structured information management throughout the project lifecycle. As BIM Coordinator, I was responsible for managing and coordinating the project within a fully BIM-based environment, following the high standards and methodologies established by the organization. Through multidisciplinary coordination, model management, and quality control processes, I contributed to ensuring that information remained reliable, consistent, and aligned with project objectives. Looking back, this project significantly strengthened my coordination skills and deepened my understanding of how BIM can support the delivery of complex healthcare facilities, where accuracy and collaboration are critical to success."
+          listTitle: "Skills acquired &amp; tools:",
+          list: [
+            "Set up BIM projects, coordinated workflows, and led teams",
+            "Set up BIM projects within a CDE",
+            "Prepared the post-appointment BEP and engaged in peer-to-peer BIM coordination with the appointing party.",
+            "Coordinated interdisciplinary BIM workflows across architectural and engineering teams",
+            "Mapped Revit categories to IFC classes and configured IFC exports standard",
+            "Managed workflow problems and digital glitches in authoring tools",
+            "Managed model health threshold and data consistency and code checking",
+            "Supported workflows using Dynamo",
+            "Used Navisworks for issue tracking and clash detection",
+          ]
         },
         {
           project: "Richard Tower", year: "2025", firm: "CEAS", role: "Architect / BIM coordinator",
@@ -482,11 +504,28 @@ const STORY = {
           project: "Avezzano Hospital", year: "2025", firm: "L+Partners", role: "Architect / BIM coordinator",
           image: "storyteller/ch4-09-avezzano-hospital.jpg", size: "L", side: "center",
           text: "Write the project description here."
+          listTitle: "Skills acquired &amp; tools:",
+          list: [
+            "Developed post-appointment BEP",
+            "Diagnosed BIM model's modeling problem and shortfalls",
+            "Supported workflows using Dynamo",
+            "Managed model health threshold and data consistency",
+          ]
         },
         {
           project: "Geneva Hospital", year: "2026", firm: "L+Partners", role: "Architect / BIM and Digital Information Manager",
           image: "storyteller/ch4-10-geneva-hospital.jpg", size: "M", side: "right",
-          text: "Write the project description here."
+          text: "Write the project description here.",
+          listTitle: "Skills acquired &amp; tools:",
+          list: [
+            "Set up BIM projects within a CDE",
+            "Prepared the post-appointment BEP and all the information management attaches such as, naming convention standard, parameter standard, clash matrix and its flow.",
+            "Mapped Revit categories to IFC classes and configured IFC exports standard",
+            "Managed workflow problems and digital glitches in authoring tools",
+            "Managed model health threshold and data consistency and code checking",
+            "Supported workflows using Dynamo",
+            "Used Navisworks for issue tracking and clash detection",
+          ]
         }
       ]
     },
