@@ -972,9 +972,8 @@ function initStoryWork(c, ci) {
   // scroll the page so that an element of the gallery is near the top of the view
   const reveal = (el) => {
     if (!isDesk()) { el.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "start" }); return; }
-    const m = (el.style.transform.match(/translate\(([-\d.]+)px, ([-\d.]+)px\)/) || [0, 0, 0]);
-    const y = +m[2] - innerHeight * 0.04;
-    window.scrollTo({ top: p.top + clamp(y, 0, W.H) , behavior: REDUCED ? "auto" : "smooth" });
+    const y = (parseFloat(el.style.top) || 0) - innerHeight * 0.04;   // tiles are placed with left/top (see put)
+    window.scrollTo({ top: p.top + clamp(y, 0, Math.max(0, W.H - W.VH + innerHeight * 0.06)), behavior: REDUCED ? "auto" : "smooth" });
   };
   const toggleDesc = (i, force) => {
     const open = force === undefined ? W.open !== i : force;
